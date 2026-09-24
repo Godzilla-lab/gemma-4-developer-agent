@@ -67,10 +67,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--src", default=str(REPO / "submission"))
     parser.add_argument("--variant", help="name of a directory under variants/ holding an agent.yaml")
-    parser.add_argument("--out", help="output zip (default dist/submission.zip or dist/<variant>.zip)")
+    parser.add_argument("--out", help="output zip (default dist/<variant or full>/submission.zip; "
+                                      "Kaggle requires the file to be named submission.zip)")
     args = parser.parse_args(argv)
     src = Path(args.src).resolve()
-    out = Path(args.out or (REPO / "dist" / f"{args.variant or 'submission'}.zip"))
+    out = Path(args.out or (REPO / "dist" / (args.variant or "full") / "submission.zip"))
 
     with tempfile.TemporaryDirectory() as tmp:
         if args.variant:

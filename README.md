@@ -16,7 +16,7 @@ submission/                  # exactly what gets zipped and uploaded
   skills/python-bugfix/      # SKILL.md + per-repo notes in resources/
 scripts/
   validate_submission.py     # offline copy of the harness's submission checks
-  package_submission.py      # validate, then build dist/submission.zip
+  package_submission.py      # validate, then build dist/full/submission.zip
   task_stats.py              # stats over tasks.jsonl to guide prompt tuning
 variants/anchor/agent.yaml   # single-agent root config, packed with the same prompt
 tests/                       # pytest for the scripts and the real submission
@@ -45,13 +45,13 @@ data/                        # competition data goes here (git-ignored)
 make install     # pyyaml + pytest
 make test        # 29 tests, including validation of the real submission/
 make validate    # check submission/ against the harness rules
-make package     # -> dist/submission.zip (full agent: sub-agent + skill)
-make anchor      # -> dist/anchor.zip (single agent, same prompt; lowest load risk)
+make package     # -> dist/full/submission.zip (full agent: sub-agent + skill)
+make anchor      # -> dist/anchor/submission.zip (single agent, same prompt; lowest load risk)
 ```
 
 Submit `anchor.zip` first to get a safe score on the board, then submit `submission.zip` as the challenger.
 
-Upload `dist/submission.zip` on the competition's **Submit Prediction** page. The limit is **1 submission per day**, and you can pick 2 final submissions.
+Upload `dist/full/submission.zip` on the competition's **Submit Prediction** page. The limit is **1 submission per day**, and you can pick 2 final submissions.
 
 ### Task statistics
 Download `tasks.jsonl` from the competition Data tab into `data/`, then:

@@ -6,7 +6,7 @@ Kaggle competition entry. `submission/` is a declarative Google ADK agent (YAML 
 ```bash
 python3 -m pytest -q                              # must pass before every commit
 python3 scripts/validate_submission.py submission
-python3 scripts/package_submission.py             # -> dist/submission.zip
+python3 scripts/package_submission.py             # -> dist/full/submission.zip
 python3 scripts/task_stats.py --tasks data/tasks.jsonl
 ```
 
