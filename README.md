@@ -18,10 +18,18 @@ scripts/
   validate_submission.py     # offline copy of the harness's submission checks
   package_submission.py      # validate, then build dist/submission.zip
   task_stats.py              # stats over tasks.jsonl to guide prompt tuning
+variants/anchor/agent.yaml   # single-agent root config, packed with the same prompt
 tests/                       # pytest for the scripts and the real submission
 docs/                        # competition summary, harness notes, official HARNESS_README
 data/                        # competition data goes here (git-ignored)
 ```
+
+## What the public tasks look like (`make stats`)
+
+- 129 tasks: fastapi 67, rich 48, requests 13, httpx 1. The hidden set uses private repos built the same way.
+- Problem statements are **pull-request titles and descriptions**, not bug reports. Rich ones are tiny (median 139 chars, for example "fix fonts"). 24 contain PR-template checklists. None have hints.
+- 91/129 fixes touch a single file. The median fix changes 12 lines. No fix edits tests or adds files.
+- 15 fastapi fixes edit `docs_src/` example apps, which tests import.
 
 ## Agent design (baseline)
 
@@ -37,8 +45,11 @@ data/                        # competition data goes here (git-ignored)
 make install     # pyyaml + pytest
 make test        # 29 tests, including validation of the real submission/
 make validate    # check submission/ against the harness rules
-make package     # -> dist/submission.zip (agent.yaml at the archive root)
+make package     # -> dist/submission.zip (full agent: sub-agent + skill)
+make anchor      # -> dist/anchor.zip (single agent, same prompt; lowest load risk)
 ```
+
+Submit `anchor.zip` first to get a safe score on the board, then submit `submission.zip` as the challenger.
 
 Upload `dist/submission.zip` on the competition's **Submit Prediction** page. The limit is **1 submission per day**, and you can pick 2 final submissions.
 

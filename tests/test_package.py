@@ -1,3 +1,4 @@
+import shutil
 import sys
 import zipfile
 from pathlib import Path
@@ -25,6 +26,24 @@ def test_zip_is_deterministic(tmp_path):
     package_submission.build_zip(REPO / "submission", a)
     package_submission.build_zip(REPO / "submission", b)
     assert a.read_bytes() == b.read_bytes()
+
+
+def test_anchor_variant_packs_single_agent(tmp_path):
+    out = tmp_path / "anchor.zip"
+    assert package_submission.main(["--variant", "anchor", "--out", str(out)]) == 0
+    with zipfile.ZipFile(out) as zf:
+        names = sorted(zf.namelist())
+        assert names == ["agent.yaml", "configs/sampling.yaml", "prompts/system.md"]
+        assert b"agent_tool" not in zf.read("agent.yaml")
+
+
+def test_unreferenced_files_are_not_packed(tmp_path):
+    src = tmp_path / "sub"
+    shutil.copytree(REPO / "submission", src)
+    (src / "prompts" / "old_draft.md").write_text("unused")
+    names = package_submission.build_zip(src, tmp_path / "s.zip")
+    assert "prompts/old_draft.md" not in names
+    assert "sub_agents/prompts/code_analyzer.md" in names
 
 
 def test_invalid_submission_is_not_packaged(tmp_path):

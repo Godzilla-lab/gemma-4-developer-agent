@@ -1,17 +1,10 @@
-# httpx (encode/httpx) and httpcore
+# httpx (encode/httpx)
 
-## Layout
-- `httpx/_client.py`: `Client` and `AsyncClient`. Almost every behavior exists twice, once sync and once async; fix both.
-- `httpx/_models.py`: `Request`, `Response`, `Headers`, `Cookies`. Encoding, `.text`, `.json()`, `raise_for_status`, streaming reads.
-- `httpx/_urls.py` and `httpx/_urlparse.py`: `URL` and `QueryParams` parsing, normalization and percent-encoding.
-- `httpx/_content.py`: building request bodies (`encode_request`, `encode_json`, `encode_urlencoded_data`, `encode_multipart_data`).
-- `httpx/_multipart.py`: multipart form encoding.
-- `httpx/_decoders.py`: content decoders (gzip, deflate, brotli, zstd) and text decoding.
-- `httpx/_config.py`: `Timeout`, `Limits`, `Proxy`, SSL context creation.
-- `httpx/_transports/`: `HTTPTransport`, `AsyncHTTPTransport`, `MockTransport`, `WSGITransport`, `ASGITransport`.
-- `httpx/_utils.py`, `httpx/_exceptions.py`, `httpx/_auth.py`, `httpx/_api.py` (top-level `httpx.get` and friends).
+The httpx code base has been restructured, so check the real layout with `ls src/ src/*/` before trusting any path below. The one public task used a `src/httpx/` package with modules such as `_network.py`, `_parsers.py`, `_pool.py` and `_server.py`, plus a parallel async package `src/ahttpx/` with the same module names.
 
 ## Tips
-- The sandbox is offline. Reproduce with `httpx.MockTransport(handler)` or by constructing `httpx.Request`, `httpx.Response` and `httpx.URL` objects directly.
-- Async tests use `pytest.mark.anyio`, but the harness disables the anyio plugin. For quick async repros, use `asyncio.run(...)`.
-- Public names are re-exported from `httpx/__init__.py` and listed in `__all__`.
+- Sync and async code live in parallel modules (for example `src/httpx/_pool.py` and `src/ahttpx/_pool.py`). A change to one almost always needs the same change in the other.
+- Older layouts use `httpx/_client.py` (`Client`, `AsyncClient`), `_models.py` (`Request`, `Response`, `Headers`), `_urls.py`, `_content.py`, `_decoders.py`, `_config.py` and `_transports/`.
+- The sandbox is offline. Reproduce by constructing request, response and URL objects directly, or with a mock transport if one exists.
+- The harness disables the anyio pytest plugin. For quick async repros, use `asyncio.run(...)`.
+- Public names are re-exported from the package `__init__.py` and listed in `__all__`.

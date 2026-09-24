@@ -122,8 +122,13 @@ def safe_resolve(base_dir: Path, rel: str, root: Path) -> Path:
     return target
 
 
-def load_yaml(path: Path, root: Path, _stack: tuple[Path, ...] = ()):
-    """Load YAML, expanding `!include` relative to the including file."""
+def load_yaml(path: Path, root: Path, _stack: tuple[Path, ...] = (), seen: set[Path] | None = None):
+    """Load YAML, expanding `!include` relative to the including file.
+
+    Every file read (this one and its includes) is added to `seen` if given.
+    """
+    if seen is not None:
+        seen.add(path.resolve())
     if len(_stack) > MAX_INCLUDE_DEPTH:
         raise ValueError(f"!include depth exceeds {MAX_INCLUDE_DEPTH}: {path.relative_to(root)}")
     if path.resolve() in {p.resolve() for p in _stack}:
@@ -139,9 +144,11 @@ def load_yaml(path: Path, root: Path, _stack: tuple[Path, ...] = ()):
         if not target.is_file():
             raise FileNotFoundError(f"!include target not found: {rel} (from {path.relative_to(root)})")
         if target.suffix in (".md", ".txt"):
+            if seen is not None:
+                seen.add(target.resolve())
             return target.read_text(encoding="utf-8")
         if target.suffix in (".yaml", ".yml"):
-            return load_yaml(target, root, stack)
+            return load_yaml(target, root, stack, seen)
         raise ValueError(f"!include only supports .md/.txt/.yaml/.yml: {rel}")
 
     Loader.add_constructor("!include", include)
@@ -295,7 +302,7 @@ def resolve_config_path(ref, base_dir: Path, root: Path, where: str, rep: Report
     return target
 
 
-def collect_agents(root_cfg: Path, root: Path, rep: Report) -> list[Agent]:
+def collect_agents(root_cfg: Path, root: Path, rep: Report, seen: set[Path] | None = None) -> list[Agent]:
     agents: list[Agent] = []
 
     def visit(cfg, where: str, base_dir: Path, depth: int, stack: tuple[Path, ...]) -> None:
@@ -315,7 +322,7 @@ def collect_agents(root_cfg: Path, root: Path, rep: Report) -> list[Agent]:
                 rep.error(f"{where} {label}: agent reference cycle via {target.relative_to(root)}")
                 return
             try:
-                child = load_yaml(target, root)
+                child = load_yaml(target, root, seen=seen)
             except Exception as exc:  # noqa: BLE001 - report every load failure
                 rep.error(f"{target.relative_to(root)}: {exc}")
                 return
@@ -333,7 +340,7 @@ def collect_agents(root_cfg: Path, root: Path, rep: Report) -> list[Agent]:
                 visit(sub, f"{where} sub_agents[{i}] (inline agent)", base_dir, depth + 1, stack)
 
     try:
-        cfg = load_yaml(root_cfg, root)
+        cfg = load_yaml(root_cfg, root, seen=seen)
     except Exception as exc:  # noqa: BLE001
         rep.error(f"{root_cfg.name}: {exc}")
         return agents
@@ -488,6 +495,29 @@ def check_agents(agents: list[Agent], root: Path, rep: Report) -> None:
         for d in sorted(p for p in adir.iterdir() if p.is_dir()):
             if d.name not in adapters:
                 rep.warn(f"adapters/{d.name} is not referenced by any agent (wasted upload size)")
+
+
+def referenced_files(root: Path) -> set[Path]:
+    """Files the compiled agent tree actually uses: configs, includes and skill dirs."""
+    root = root.resolve()
+    rep = Report()
+    seen: set[Path] = set()
+    root_cfg = find_root_config(root, rep)
+    if root_cfg is None:
+        return seen
+    for agent in collect_agents(root_cfg, root, rep, seen):
+        for skill in agent.cfg.get("skills") or []:
+            try:
+                skill_dir = safe_resolve(root, skill, root)
+            except PathTraversalError:
+                continue
+            if skill_dir.is_dir():
+                seen.update(p.resolve() for p in iter_submission_files(skill_dir) if p.is_file())
+        if isinstance(agent.cfg.get("adapter"), str):
+            adir = root / "adapters" / agent.cfg["adapter"]
+            if adir.is_dir():
+                seen.update(p.resolve() for p in iter_submission_files(adir) if p.is_file())
+    return seen
 
 
 def validate(root: Path) -> Report:
