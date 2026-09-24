@@ -37,7 +37,7 @@ def errors(root: Path) -> list[str]:
 def test_real_submission_passes():
     rep = validate(SUBMISSION)
     assert rep.errors == []
-    assert all("'skills'" in w for w in rep.warnings)
+    assert rep.warnings == []
 
 
 def test_minimal_fixture_passes(sub):
@@ -172,8 +172,14 @@ def test_skill_requires_named_manifest(sub):
     write(sub, "skills/nav/SKILL.md", "# no frontmatter\n")
     assert any("frontmatter must define 'name'" in e for e in errors(sub))
     write(sub, "skills/nav/SKILL.md", "---\nname: nav\ndescription: d\n---\nbody\n")
-    rep = validate(sub)
-    assert rep.errors == [] and any("'skills'" in w for w in rep.warnings)
+    assert errors(sub) == []
+
+
+def test_skill_resources_dir_rejected(sub):
+    write(sub, "agent.yaml", f"name: coder\nmodel: {MODEL}\ninstruction: hi\nskills:\n  - skills/nav\n")
+    write(sub, "skills/nav/SKILL.md", "---\nname: nav\ndescription: d\n---\nbody\n")
+    write(sub, "skills/nav/resources/notes.md", "x")
+    assert any("never visible" in e for e in errors(sub))
 
 
 def test_missing_adapter(sub):

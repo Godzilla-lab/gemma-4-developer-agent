@@ -25,6 +25,7 @@ import yaml
 # --- Limits from HARNESS_README.md -------------------------------------------
 ROOT_CONFIG_NAMES = ("agent.yaml", "agent.yml", "root_agent.yaml", "root_agent.yml")
 EVAL_CONFIG_NAME = "eval_config.yaml"
+SKILL_SUBDIRS = {"references", "assets", "scripts"}
 EVAL_CONFIG_KEYS = {"timeout_seconds", "max_tool_calls", "max_time_minutes", "max_turns"}
 ALLOWED_MODEL = "gemma-4-31b-it-qat-w4a16-ct"  # the only variant the competition supports
 MODEL_PREFIXES = ("openai/", "google/", "hosted_vllm/", "custom/")
@@ -382,6 +383,12 @@ def check_skill(skill_rel, where: str, base_dir: Path, root: Path, rep: Report) 
         rep.warn(f"{skill_rel}/SKILL.md: name '{meta['name']}' differs from directory '{skill_dir.name}'")
     if not meta.get("description"):
         rep.warn(f"{skill_rel}/SKILL.md: add a 'description' so the agent knows when to use it")
+    # ADK 1.36.1 (google/adk/skills/_utils.py) only loads these subdirectories;
+    # anything else (e.g. `resources/`) is silently invisible to the model.
+    for sub in sorted(p for p in skill_dir.iterdir() if p.is_dir() and p.name not in JUNK_DIRS):
+        if sub.name not in SKILL_SUBDIRS:
+            rep.error(f"{skill_rel}/{sub.name}/: ADK only loads {sorted(SKILL_SUBDIRS)}; "
+                      "files here are never visible to the agent")
     size = sum(p.stat().st_size for p in skill_dir.rglob("*") if p.is_file())
     if size > MAX_SKILL_BYTES:
         rep.error(f"{skill_rel}: skill directory is {size:,} bytes (limit {MAX_SKILL_BYTES:,})")
@@ -474,9 +481,6 @@ def check_agents(agents: list[Agent], root: Path, rep: Report) -> None:
                     rep.warn(f"{where}: tools[{i}] agent_tool without skip_summarization: true "
                              "spends extra tokens summarizing the sub-agent's answer")
 
-        if cfg.get("skills"):
-            rep.warn(f"{where}: 'skills' is listed in HARNESS_README but is not a field of upstream "
-                     "ADK LlmAgentConfig and no scored submission is known to use it (load risk)")
         for skill in cfg.get("skills") or []:
             check_skill(skill, where, root, root, rep)
 

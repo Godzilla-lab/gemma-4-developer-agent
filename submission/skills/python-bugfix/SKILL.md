@@ -9,10 +9,10 @@ Load the resource for the current repository with `load_skill_resource`:
 
 | Repository | Resource |
 | --- | --- |
-| fastapi/fastapi (also starlette, pydantic) | `resources/fastapi.md` |
-| Textualize/rich | `resources/rich.md` |
-| psf/requests (also urllib3) | `resources/requests.md` |
-| encode/httpx (also httpcore) | `resources/httpx.md` |
-| anything else | `resources/general.md` |
+| fastapi/fastapi (also starlette, pydantic) | `references/fastapi.md` |
+| Textualize/rich | `references/rich.md` |
+| psf/requests (also urllib3) | `references/requests.md` |
+| encode/httpx (also httpcore) | `references/httpx.md` |
+| anything else | `references/general.md` |
 
-The hidden test set comes from different, private repositories built the same way, so `resources/general.md` applies everywhere.
+The hidden test set comes from different, private repositories built the same way, so `references/general.md` applies everywhere.

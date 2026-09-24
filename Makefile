@@ -1,6 +1,6 @@
 PY ?= python3
 
-.PHONY: install validate package anchor test stats check-adk
+.PHONY: install validate package anchor test stats harness-check
 
 install:
 	$(PY) -m pip install -r requirements-dev.txt
@@ -20,7 +20,7 @@ test:
 stats:
 	$(PY) scripts/task_stats.py --tasks data/tasks.jsonl
 
-# Second, independent check against the real google-adk / google-genai schemas.
-# Needs a separate venv: python3 -m venv .adkenv && .adkenv/bin/pip install google-adk pyyaml
-check-adk:
-	.adkenv/bin/python scripts/check_adk_schema.py submission
+# Compile with the OFFICIAL competition compiler (setup: see scripts/compile_with_harness.py).
+harness-check: package anchor
+	.harnessenv/bin/python scripts/compile_with_harness.py dist/anchor.zip
+	.harnessenv/bin/python scripts/compile_with_harness.py dist/submission.zip

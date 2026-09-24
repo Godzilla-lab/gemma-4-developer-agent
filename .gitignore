@@ -15,7 +15,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
-.adkenv/
+.harnessenv/
+.wheelhouse/
 venv/
 *.egg-info/
 
