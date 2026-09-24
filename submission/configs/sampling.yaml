@@ -1,10 +1,13 @@
-# Shared generation settings. Hard limits: max_output_tokens and
+# Generation settings for swe_coder. Hard limits: max_output_tokens and
 # thinking_budget must stay <= 32768 (vLLM max_model_len).
-# A modest thinking budget avoids the harness's "<|tool_call> was cut off" failure mode.
+# vLLM needs prompt_tokens + max_output_tokens <= 32768, so every token reserved
+# for output is a token the conversation history cannot use. 8192 leaves ~24k
+# for history (the LB #1 notebook uses the same value). A 4096 thinking budget
+# still fits a full tool call after the thoughts.
 temperature: 0.3
 top_p: 0.95
 top_k: 64
-max_output_tokens: 16384
+max_output_tokens: 8192
 thinking_config:
   thinking_budget: 4096
   include_thoughts: true

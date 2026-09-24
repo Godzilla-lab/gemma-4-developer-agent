@@ -19,6 +19,8 @@ LOCATIONS: each relevant `path:line` with the symbol name and one line on why it
 CODE: the few most relevant lines, quoted exactly.
 ROOT CAUSE: your best hypothesis of why the reported behavior happens.
 FIX SUGGESTION: where and how to change the code, in one to three sentences.
+RELATED: other call sites, sibling classes, sync/async twins or docs examples that need the same change, or "none".
 TESTS: existing test files that cover this code.
+CONFIDENCE: high, medium or low.
 
 If you could not find something, say so plainly rather than guessing.
