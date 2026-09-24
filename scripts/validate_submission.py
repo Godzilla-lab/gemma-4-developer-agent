@@ -474,6 +474,9 @@ def check_agents(agents: list[Agent], root: Path, rep: Report) -> None:
                     rep.warn(f"{where}: tools[{i}] agent_tool without skip_summarization: true "
                              "spends extra tokens summarizing the sub-agent's answer")
 
+        if cfg.get("skills"):
+            rep.warn(f"{where}: 'skills' is listed in HARNESS_README but is not a field of upstream "
+                     "ADK LlmAgentConfig and no scored submission is known to use it (load risk)")
         for skill in cfg.get("skills") or []:
             check_skill(skill, where, root, root, rep)
 
@@ -531,9 +534,7 @@ def check_eval_config(root: Path, rep: Report) -> None:
     """Optional per-task budgets (schema from the official sample_submission)."""
     path = root / EVAL_CONFIG_NAME
     if not path.is_file():
-        rep.warn(f"no {EVAL_CONFIG_NAME}: the harness defaults (60 min per task, unlimited tool "
-                 "calls) risk exceeding the 12 h total")
-        return
+        return  # harness defaults apply (proven by scored public notebooks)
     try:
         cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:

@@ -18,7 +18,6 @@ def test_zip_has_agent_yaml_at_root(tmp_path):
         assert "agent.yaml" in names
         assert not any(n.startswith("submission/") for n in names)
         assert "skills/python-bugfix/SKILL.md" in names
-        assert "eval_config.yaml" in names
         assert zf.testzip() is None
 
 
@@ -34,8 +33,21 @@ def test_anchor_variant_packs_single_agent(tmp_path):
     assert package_submission.main(["--variant", "anchor", "--out", str(out)]) == 0
     with zipfile.ZipFile(out) as zf:
         names = sorted(zf.namelist())
-        assert names == ["agent.yaml", "configs/sampling.yaml", "eval_config.yaml", "prompts/system.md"]
+        assert names == ["agent.yaml", "configs/sampling.yaml", "prompts/system.md"]
         assert b"agent_tool" not in zf.read("agent.yaml")
+
+
+def test_eval_config_is_always_packed(tmp_path):
+    src = tmp_path / "sub"
+    shutil.copytree(REPO / "submission", src)
+    (src / "eval_config.yaml").write_text("evaluation:\n  max_time_minutes: 20\n")
+    assert "eval_config.yaml" in package_submission.build_zip(src, tmp_path / "s.zip")
+
+
+def test_anchor_has_no_warnings(tmp_path):
+    stage = package_submission.stage_variant(REPO / "submission", REPO / "variants" / "anchor", tmp_path / "stage")
+    rep = package_submission.validate(stage)
+    assert rep.errors == [] and rep.warnings == []
 
 
 def test_unreferenced_files_are_not_packed(tmp_path):

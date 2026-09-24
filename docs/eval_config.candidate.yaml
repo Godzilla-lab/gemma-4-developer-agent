@@ -1,3 +1,7 @@
+# NOT SHIPPED YET. Scored public notebooks used no eval_config.yaml (harness
+# defaults: 60 min, unlimited tool calls). Tasks likely run concurrently on
+# shared GPUs, so tight caps can cut runs short. Test locally before use;
+# copy to submission/eval_config.yaml to ship.
 # Per-task budgets (schema from the official sample_submission).
 # Without this file the harness allows 60 min and unlimited tool calls per
 # task, while the whole run must finish ~120 tasks in 12 h. These caps keep

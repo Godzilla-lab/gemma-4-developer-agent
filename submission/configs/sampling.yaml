@@ -1,13 +1,12 @@
-# Generation settings for swe_coder. Hard limits: max_output_tokens and
-# thinking_budget must stay <= 32768 (vLLM max_model_len).
-# vLLM needs prompt_tokens + max_output_tokens <= 32768, so every token reserved
-# for output is a token the conversation history cannot use. 8192 leaves ~24k
-# for history (the LB #1 notebook uses the same value). A 4096 thinking budget
-# still fits a full tool call after the thoughts.
-temperature: 0.3
+# Generation settings for swe_coder: exactly the values of the public LB #1
+# notebook (scored 0.12), so the first submission changes only the prompt.
+# vLLM needs prompt_tokens + max_output_tokens <= 32768, so 8192 leaves ~24k
+# tokens for history. Candidates to A/B later: temperature 1.0 (Gemma
+# default), include_thoughts true (official sample).
+temperature: 0.2
 top_p: 0.95
-top_k: 64
+top_k: 40
 max_output_tokens: 8192
 thinking_config:
   thinking_budget: 4096
-  include_thoughts: true
+  include_thoughts: false

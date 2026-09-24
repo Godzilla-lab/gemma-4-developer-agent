@@ -37,7 +37,7 @@ def errors(root: Path) -> list[str]:
 def test_real_submission_passes():
     rep = validate(SUBMISSION)
     assert rep.errors == []
-    assert rep.warnings == []
+    assert all("'skills'" in w for w in rep.warnings)
 
 
 def test_minimal_fixture_passes(sub):
@@ -83,9 +83,9 @@ def test_eval_config_schema(sub):
     assert any("positive number" in e for e in errors(sub))
 
 
-def test_missing_eval_config_warns(sub):
+def test_missing_eval_config_is_fine(sub):
     rep = validate(sub)
-    assert rep.errors == [] and any("eval_config.yaml" in w for w in rep.warnings)
+    assert rep.errors == [] and rep.warnings == []
 
 
 def test_absolute_include_rejected(sub):
@@ -172,7 +172,8 @@ def test_skill_requires_named_manifest(sub):
     write(sub, "skills/nav/SKILL.md", "# no frontmatter\n")
     assert any("frontmatter must define 'name'" in e for e in errors(sub))
     write(sub, "skills/nav/SKILL.md", "---\nname: nav\ndescription: d\n---\nbody\n")
-    assert errors(sub) == []
+    rep = validate(sub)
+    assert rep.errors == [] and any("'skills'" in w for w in rep.warnings)
 
 
 def test_missing_adapter(sub):
