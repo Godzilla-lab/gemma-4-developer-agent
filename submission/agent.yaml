@@ -1,0 +1,26 @@
+# Root agent. Compiled by adk-submission (declarative only, no Python).
+# Every agent in this submission must use the same base model.
+name: swe_coder
+model: gemma-4-31b-it-qat-w4a16-ct
+description: Autonomous software engineer that fixes a reported Python issue with a minimal patch.
+instruction: !include prompts/system.md
+generate_content_config: !include configs/sampling.yaml
+tools:
+  # Execution and lifecycle
+  - run_command
+  - get_status
+  - submit_patch
+  # Workspace files
+  - read_file
+  - edit_file
+  - write_file
+  # Code intelligence (pre-computed graph + embeddings)
+  - search_similar_code
+  - get_code_neighbors
+  - get_code_subgraph
+  # Read-only navigator. skip_summarization keeps its file reads out of our context.
+  - agent_tool:
+      config_path: sub_agents/code_analyzer.yaml
+      skip_summarization: true
+skills:
+  - skills/python-bugfix

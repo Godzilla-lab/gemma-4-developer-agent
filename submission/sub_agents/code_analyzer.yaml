@@ -1,0 +1,28 @@
+# Read-only navigator, exposed to swe_coder as an AgentTool.
+# It never edits files, so it gets no edit_file / write_file / submit_patch.
+#
+# !include resolves relative to THIS file and ".." is rejected by the harness,
+# so this agent's prompt lives under sub_agents/prompts/ and its sampling
+# settings are inlined rather than shared with configs/sampling.yaml.
+name: code_analyzer
+model: gemma-4-31b-it-qat-w4a16-ct
+description: >-
+  Read-only code navigator. Give it a concrete question (for example "where is the
+  Content-Length header computed for streamed requests, and which tests cover it?").
+  It returns file paths, line numbers, the relevant code, and a root-cause hypothesis.
+  It never modifies files.
+instruction: !include prompts/code_analyzer.md
+generate_content_config:
+  temperature: 0.2
+  top_p: 0.95
+  top_k: 64
+  max_output_tokens: 8192
+  thinking_config:
+    thinking_budget: 2048
+    include_thoughts: true
+tools:
+  - read_file
+  - run_command
+  - search_similar_code
+  - get_code_neighbors
+  - get_code_subgraph

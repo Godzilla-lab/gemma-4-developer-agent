@@ -1,0 +1,24 @@
+# Competition data (22 GB; download from Kaggle, never commit)
+data/*
+!data/.gitkeep
+
+# Build and eval outputs
+dist/
+results/
+*.zip
+
+# Trained adapter weights (large; publish via Kaggle Models instead)
+submission/adapters/**/*.safetensors
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Secrets and OS junk
+.env
+kaggle.json
+.DS_Store

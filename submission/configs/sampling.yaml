@@ -1,0 +1,10 @@
+# Shared generation settings. Hard limits: max_output_tokens and
+# thinking_budget must stay <= 32768 (vLLM max_model_len).
+# A modest thinking budget avoids the harness's "<|tool_call> was cut off" failure mode.
+temperature: 0.3
+top_p: 0.95
+top_k: 64
+max_output_tokens: 16384
+thinking_config:
+  thinking_budget: 4096
+  include_thoughts: true
