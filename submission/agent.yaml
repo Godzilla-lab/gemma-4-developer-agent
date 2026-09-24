@@ -18,9 +18,11 @@ tools:
   - search_similar_code
   - get_code_neighbors
   - get_code_subgraph
-  # Read-only navigator. skip_summarization keeps its file reads out of our context.
+  # Read-only navigator. It always runs in its own session, so its file reads
+  # never enter our context. skip_summarization: true would end our turn after
+  # every call and trigger a harness nudge (research/05_official_harness.md).
   - agent_tool:
       config_path: sub_agents/code_analyzer.yaml
-      skip_summarization: true
+      skip_summarization: false
 skills:
   - skills/python-bugfix

@@ -58,7 +58,7 @@ def test_include_parent_inside_root_allowed(sub):
     # The official sample_submission does exactly this from sub_agents/.
     write(sub, "sub_agents/a.yaml", f"name: a\nmodel: {MODEL}\ninstruction: !include ../prompts/system.md\n")
     write(sub, "agent.yaml", f"name: coder\nmodel: {MODEL}\ninstruction: hi\n"
-          "tools:\n  - submit_patch\n  - agent_tool:\n      config_path: sub_agents/a.yaml\n      skip_summarization: true\n")
+          "tools:\n  - submit_patch\n  - agent_tool:\n      config_path: sub_agents/a.yaml\n      skip_summarization: false\n")
     assert errors(sub) == []
 
 
@@ -207,3 +207,10 @@ def test_loop_agent_bounds(sub):
           "sub_agents:\n  - config_path: sub_agents/c.yaml\n")
     write(sub, "sub_agents/c.yaml", f"name: c\nmodel: {MODEL}\ninstruction: hi\n")
     assert any("max_iterations" in e for e in errors(sub))
+
+
+def test_config_path_parent_rejected(sub):
+    write(sub, "sub_agents/a.yaml", f"name: a\nmodel: {MODEL}\ninstruction: hi\n")
+    write(sub, "agent.yaml", f"name: coder\nmodel: {MODEL}\ninstruction: hi\n"
+          "sub_agents:\n  - config_path: sub_agents/../sub_agents/a.yaml\n")
+    assert any("config_path may not contain" in e for e in errors(sub))

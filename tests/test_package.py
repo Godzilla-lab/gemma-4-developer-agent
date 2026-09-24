@@ -33,7 +33,7 @@ def test_anchor_variant_packs_single_agent(tmp_path):
     assert package_submission.main(["--variant", "anchor", "--out", str(out)]) == 0
     with zipfile.ZipFile(out) as zf:
         names = sorted(zf.namelist())
-        assert names == ["agent.yaml", "configs/sampling.yaml", "prompts/system.md"]
+        assert names == ["agent.yaml", "configs/sampling.yaml", "eval_config.yaml", "prompts/system.md"]
         assert b"agent_tool" not in zf.read("agent.yaml")
 
 

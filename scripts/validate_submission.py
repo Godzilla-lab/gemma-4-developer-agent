@@ -288,6 +288,9 @@ def resolve_config_path(ref, base_dir: Path, root: Path, where: str, rep: Report
         rep.error(f"{where}: expected a mapping with 'config_path'")
         return None
     rel = ref["config_path"]
+    if isinstance(rel, str) and ".." in Path(rel).parts:
+        rep.error(f"{where}: config_path may not contain '..' (adk_submission rejects it): {rel}")
+        return None
     try:
         target = safe_resolve(base_dir, rel, root)
     except PathTraversalError as exc:
@@ -355,6 +358,9 @@ def collect_agents(root_cfg: Path, root: Path, rep: Report, seen: set[Path] | No
 
 
 def check_skill(skill_rel, where: str, base_dir: Path, root: Path, rep: Report) -> None:
+    if isinstance(skill_rel, str) and ".." in Path(skill_rel).parts:
+        rep.error(f"{where}: skill path may not contain '..' (adk_submission rejects it): {skill_rel}")
+        return
     try:
         skill_dir = safe_resolve(base_dir, skill_rel, root)
     except PathTraversalError as exc:
@@ -477,9 +483,9 @@ def check_agents(agents: list[Agent], root: Path, rep: Report) -> None:
                 rep.error(f"{where}: tools[{i}] must be a tool name or mapping")
             elif "agent_tool" in tool:
                 at = tool["agent_tool"]
-                if isinstance(at, dict) and at.get("skip_summarization") is not True:
-                    rep.warn(f"{where}: tools[{i}] agent_tool without skip_summarization: true "
-                             "spends extra tokens summarizing the sub-agent's answer")
+                if isinstance(at, dict) and at.get("skip_summarization") is True:
+                    rep.warn(f"{where}: tools[{i}] agent_tool with skip_summarization: true ends the "
+                             "parent's turn after every call (costs a harness nudge each time)")
 
         for skill in cfg.get("skills") or []:
             check_skill(skill, where, root, root, rep)

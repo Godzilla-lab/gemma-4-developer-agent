@@ -12,7 +12,11 @@ python3 scripts/task_stats.py --tasks data/tasks.jsonl
 
 ## Rules that bite
 - One model everywhere: `gemma-4-31b-it-qat-w4a16-ct`.
-- `!include` resolves relative to the including file and rejects `..`. Sub-agent prompts live in `sub_agents/prompts/`.
+- `!include` resolves relative to the including file; `..` is fine while it stays inside the submission (only `config_path` and `skills` paths reject `..`).
+- Files without an extension (`.gitignore`, `.DS_Store`) fail validation; the packager skips junk and only packs referenced files plus `eval_config.yaml`.
+- Skills: ADK only loads `references/`, `assets/`, `scripts/` inside a skill; the skill name must equal its directory name.
+- A context overflow scores 0 even after `submit_patch` (unhandled error in swegemma's agent_runner); running out of turns keeps the diff. See `research/05_official_harness.md`.
+- Before handing over a zip, compile it with the official compiler: `.harnessenv/bin/python scripts/compile_with_harness.py dist/<zip>`.
 - No `{identifier}` in prompts except `{problem_description}` and `{hints?}`. ADK treats braces as state variables and crashes on missing keys.
 - Only `.yaml .yml .md .txt .py .json .safetensors` inside `submission/`.
 - Never commit `data/` or anything downloaded from the competition except `docs/HARNESS_README.md`. Keep the repo private: the rules ban private code sharing and redistributing the data.
