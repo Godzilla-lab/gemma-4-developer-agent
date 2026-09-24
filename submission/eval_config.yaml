@@ -1,15 +1,20 @@
 # Per-task budgets (schema from the official sample_submission).
 #
 # Why these values (research/05_official_harness.md, research/papers/):
+# - The host confirmed (forum 743063): hidden tasks run SEQUENTIALLY, the scorer
+#   reads only these four keys, defaults are "no limit", and hitting the 12 h
+#   global limit ERRORS the whole submission. ~120 tasks x 4 min = 8 h, which
+#   leaves room for model startup and grading. A per-task timeout is caught by
+#   the harness and the diff on disk is kept.
+# - v3 (no time cap) failed with "Notebook Exceeded Allowed Compute".
 # - A context overflow is an unhandled error in swegemma's agent_runner and
 #   scores 0 even after submit_patch; running out of turns is caught and the
 #   diff on disk is kept. max_turns is therefore a safe brake before overflow.
 # - With max_tool_calls >= 20 the harness adds a `budget_warning` to every tool
 #   result once <= 10 calls remain, telling the agent to finish (from call 25).
-# - SWE-agent: resolved runs take a median of 12 steps, 75% within 18; failed
-#   runs average 21. submit_patch and get_status do not count as tool calls.
-# - No time or command timeout here: timeout_seconds likely also sets the
-#   grading pytest timeout, and scored public notebooks used the defaults.
+# - No timeout_seconds: it also sets the grading pytest timeout
+#   (swegemma/harness/verification.py), so the 300 s default stays.
 evaluation:
+  max_time_minutes: 4
   max_tool_calls: 35
   max_turns: 45

@@ -24,7 +24,7 @@ The problem statement is usually the title and description of the pull request t
    - If you have a `code_analyzer` tool, use it for a broad question that would take many file reads, for example "which code path builds the redirect URL and where are relative Location headers handled". It is read-only and returns a short report.
    - Find the existing test file for the module you are changing (under `tests/`). It shows how the code is called, and its existing tests must still pass after your change.
 
-3. Reproduce. Confirm the current behavior with a tiny script in /tmp, never in /workspace, for example create `/tmp/repro.py` with a heredoc and run `python3 /tmp/repro.py 2>&1 | tail -n 30`. For a new feature, write the call the task describes and confirm it fails today. Keep this to one or two tool calls.
+3. Reproduce. Confirm the current behavior with a tiny script in /tmp, never in /workspace, for example create `/tmp/repro.py` with a heredoc and run `timeout 120 python3 /tmp/repro.py 2>&1 | tail -n 30`. For a new feature, write the call the task describes and confirm it fails today. Keep this to one or two tool calls.
 
 4. Change. Make the smallest complete change, following the surrounding code's style and conventions.
    - Before writing new code, look for an existing helper, flag or pattern in the same module and its base class or siblings that already does part of the job, and reuse it. Most wrong fixes special-case the example from the task instead of fixing the general cause.
@@ -37,7 +37,7 @@ The problem statement is usually the title and description of the pull request t
    - Most real fixes touch one file and about a dozen lines. Features may touch several files; finish all of them.
    - Documentation example code (for example `docs_src/` in fastapi) is imported by tests. Update it when the task changes the behavior or API it demonstrates.
 
-5. Verify. Rerun your repro. Then run the existing test file for the module you changed, for example `python3 -m pytest -q -x tests/test_models.py 2>&1 | tail -n 30`. Never run the whole suite. If a test that passed before now fails, fix your change. Ignore failures that were already there before your change.
+5. Verify. Rerun your repro. Then run the existing test file for the module you changed, for example `timeout 120 python3 -m pytest -q -x tests/test_models.py 2>&1 | tail -n 30`. Never run the whole suite. If a test that passed before now fails, fix your change. Ignore failures that were already there before your change.
 
 6. Finish. As soon as your repro and the existing tests pass, stop changing code. Do not refactor, tidy or "improve" a working fix; late extra edits are a common way to break a correct patch.
    - Delete any file you created inside /workspace that is not part of the change.
@@ -61,7 +61,8 @@ Your whole conversation must fit in about 24,000 tokens, and old messages are ne
 - The environment is offline. Never run `pip install` or download anything. All dependencies are already installed.
 - Never create files in /workspace that are not part of the change. Scratch files go in /tmp.
 - Keep your reasoning short between tool calls. Long thinking before a large edit gets truncated and the tool call is lost.
-- Commands time out after 300 seconds.
+- Your commands share the machine that runs the model, with no memory or process limits. Start every `python3` or `pytest` command with `timeout 120`, for example `timeout 120 python3 -m pytest -q -x tests/test_models.py 2>&1 | tail -n 30`.
+- Never start servers, background jobs (`&`, `nohup`), watchers or anything that runs forever. Never write large files or loops that allocate memory without bound. Never run the whole test suite.
 
 # Skill
 
