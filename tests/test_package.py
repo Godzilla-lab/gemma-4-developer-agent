@@ -18,6 +18,7 @@ def test_zip_has_agent_yaml_at_root(tmp_path):
         assert "agent.yaml" in names
         assert not any(n.startswith("submission/") for n in names)
         assert "skills/python-bugfix/SKILL.md" in names
+        assert "eval_config.yaml" in names
         assert zf.testzip() is None
 
 
@@ -33,7 +34,7 @@ def test_anchor_variant_packs_single_agent(tmp_path):
     assert package_submission.main(["--variant", "anchor", "--out", str(out)]) == 0
     with zipfile.ZipFile(out) as zf:
         names = sorted(zf.namelist())
-        assert names == ["agent.yaml", "configs/sampling.yaml", "prompts/system.md"]
+        assert names == ["agent.yaml", "configs/sampling.yaml", "eval_config.yaml", "prompts/system.md"]
         assert b"agent_tool" not in zf.read("agent.yaml")
 
 

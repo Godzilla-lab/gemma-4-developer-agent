@@ -54,11 +54,38 @@ def test_multiple_root_configs(sub):
     assert any("multiple root configs" in e for e in errors(sub))
 
 
-def test_include_parent_traversal_rejected(sub):
+def test_include_parent_inside_root_allowed(sub):
+    # The official sample_submission does exactly this from sub_agents/.
     write(sub, "sub_agents/a.yaml", f"name: a\nmodel: {MODEL}\ninstruction: !include ../prompts/system.md\n")
     write(sub, "agent.yaml", f"name: coder\nmodel: {MODEL}\ninstruction: hi\n"
-          "tools:\n  - agent_tool:\n      config_path: sub_agents/a.yaml\n      skip_summarization: true\n")
-    assert any("'..' not allowed" in e for e in errors(sub))
+          "tools:\n  - submit_patch\n  - agent_tool:\n      config_path: sub_agents/a.yaml\n      skip_summarization: true\n")
+    assert errors(sub) == []
+
+
+def test_include_escaping_root_rejected(sub):
+    write(sub, "agent.yaml", f"name: coder\nmodel: {MODEL}\ninstruction: !include ../outside.md\n")
+    assert any("escapes submission root" in e for e in errors(sub))
+
+
+def test_official_sample_validates():
+    # docs/official_sample lacks the .safetensors weights (not downloaded), so
+    # only the adapter-weight errors are expected.
+    errs = errors(REPO / "docs" / "official_sample")
+    assert errs and all("adapter_model.safetensors" in e for e in errs)
+
+
+def test_eval_config_schema(sub):
+    write(sub, "eval_config.yaml", "evaluation:\n  max_time_minutes: 5\n  max_tool_calls: 30\n")
+    assert errors(sub) == []
+    write(sub, "eval_config.yaml", "evaluation:\n  max_minutes: 5\n")
+    assert any("unknown key" in e for e in errors(sub))
+    write(sub, "eval_config.yaml", "evaluation:\n  max_tool_calls: 0\n")
+    assert any("positive number" in e for e in errors(sub))
+
+
+def test_missing_eval_config_warns(sub):
+    rep = validate(sub)
+    assert rep.errors == [] and any("eval_config.yaml" in w for w in rep.warnings)
 
 
 def test_absolute_include_rejected(sub):

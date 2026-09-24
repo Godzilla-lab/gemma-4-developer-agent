@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from dataclasses import dataclass, field
@@ -23,6 +24,8 @@ import yaml
 
 # --- Limits from HARNESS_README.md -------------------------------------------
 ROOT_CONFIG_NAMES = ("agent.yaml", "agent.yml", "root_agent.yaml", "root_agent.yml")
+EVAL_CONFIG_NAME = "eval_config.yaml"
+EVAL_CONFIG_KEYS = {"timeout_seconds", "max_tool_calls", "max_time_minutes", "max_turns"}
 ALLOWED_MODEL = "gemma-4-31b-it-qat-w4a16-ct"  # the only variant the competition supports
 MODEL_PREFIXES = ("openai/", "google/", "hosted_vllm/", "custom/")
 ALLOWED_EXTENSIONS = {".yaml", ".yml", ".md", ".txt", ".py", ".json", ".safetensors"}
@@ -107,9 +110,11 @@ def safe_resolve(base_dir: Path, rel: str, root: Path) -> Path:
     p = Path(rel)
     if p.is_absolute() or rel.startswith(("/", "\\")):
         raise PathTraversalError(f"absolute path not allowed: {rel}")
-    if ".." in p.parts:
-        raise PathTraversalError(f"'..' not allowed: {rel}")
-    target = base_dir / p
+    # `..` is fine while the path stays inside the root: the official
+    # sample_submission includes `../prompts/analyzer.md` from sub_agents/.
+    target = Path(os.path.normpath(base_dir / p))
+    if target != root and root not in target.parents:
+        raise PathTraversalError(f"path escapes submission root: {rel}")
     # Reject symlinks anywhere between the root and the target.
     cur = target
     while cur != root and root in cur.parents:
@@ -517,7 +522,32 @@ def referenced_files(root: Path) -> set[Path]:
             adir = root / "adapters" / agent.cfg["adapter"]
             if adir.is_dir():
                 seen.update(p.resolve() for p in iter_submission_files(adir) if p.is_file())
+    if (root / EVAL_CONFIG_NAME).is_file():
+        seen.add((root / EVAL_CONFIG_NAME).resolve())
     return seen
+
+
+def check_eval_config(root: Path, rep: Report) -> None:
+    """Optional per-task budgets (schema from the official sample_submission)."""
+    path = root / EVAL_CONFIG_NAME
+    if not path.is_file():
+        rep.warn(f"no {EVAL_CONFIG_NAME}: the harness defaults (60 min per task, unlimited tool "
+                 "calls) risk exceeding the 12 h total")
+        return
+    try:
+        cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        rep.error(f"{EVAL_CONFIG_NAME}: invalid YAML: {exc}")
+        return
+    ev = cfg.get("evaluation") if isinstance(cfg, dict) else None
+    if not isinstance(ev, dict):
+        rep.error(f"{EVAL_CONFIG_NAME}: expected a top-level 'evaluation' mapping")
+        return
+    for key, value in ev.items():
+        if key not in EVAL_CONFIG_KEYS:
+            rep.error(f"{EVAL_CONFIG_NAME}: unknown key 'evaluation.{key}'")
+        elif isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+            rep.error(f"{EVAL_CONFIG_NAME}: evaluation.{key} must be a positive number")
 
 
 def validate(root: Path) -> Report:
@@ -527,6 +557,7 @@ def validate(root: Path) -> Report:
         rep.error(f"not a directory: {root}")
         return rep
     check_files(root, rep)
+    check_eval_config(root, rep)
     root_cfg = find_root_config(root, rep)
     if root_cfg is not None:
         agents = collect_agents(root_cfg, root, rep)

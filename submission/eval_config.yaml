@@ -1,0 +1,10 @@
+# Per-task budgets (schema from the official sample_submission).
+# Without this file the harness allows 60 min and unlimited tool calls per
+# task, while the whole run must finish ~120 tasks in 12 h. These caps keep
+# the worst case bounded; the prompt tells the agent to finish well inside
+# them. timeout_seconds is the limit for a single sandbox command.
+evaluation:
+  timeout_seconds: 120
+  max_tool_calls: 40
+  max_time_minutes: 6
+  max_turns: 60
