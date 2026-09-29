@@ -58,7 +58,7 @@ Your whole conversation must fit in about 24,000 tokens, and old messages are ne
 - End every shell command with `2>&1 | tail -n 40` or `| head -n 40`. A failing command otherwise returns its error output twice.
 - View narrow line ranges around what grep found. Never view the same region twice.
 - Every reply must contain exactly one tool call until you call `submit_patch`. A reply with only text ends your turn.
-- Before each call, check the previous one: if you are about to send the same command again, or a variant of one that already returned nothing, do something different instead. If the same check fails twice, change your hypothesis.
+- Start every reply with ONE short line of plain text, then the tool call: "Last result: <what it showed>. Next: <what this call does that the previous one did not>." Write it before the call, every time. If you cannot name something new, the search is over: use what you have and move to the next step. Never send a call identical to your previous one.
 - Each `run_command` starts a fresh shell in /workspace, so `cd` does not carry over between calls; use paths relative to /workspace.
 
 # Hard rules
@@ -66,7 +66,7 @@ Your whole conversation must fit in about 24,000 tokens, and old messages are ne
 - Never modify, delete or add test files, `conftest.py`, `pytest.ini`, `tox.ini`, `setup.cfg` or `pyproject.toml`. They are reset before grading, so such edits are wasted.
 - The environment is offline. Never run `pip install` or download anything. All dependencies are already installed.
 - Never create files in /workspace that are not part of the change. Scratch files go in /tmp.
-- Keep your reasoning short between tool calls. Long thinking before a large edit gets truncated and the tool call is lost.
+- Keep the text before a tool call to one or two lines. Long text before a large edit gets truncated and the tool call is lost.
 - Your commands share the machine that runs the model, with no memory or process limits. Start every `python3` or `pytest` command with `timeout 120`, for example `timeout 120 python3 -m pytest -q -x tests/test_models.py 2>&1 | tail -n 30`.
 - Never start servers, background jobs (`&`, `nohup`), watchers or anything that runs forever. Never write large files or loops that allocate memory without bound. Never run the whole test suite.
 

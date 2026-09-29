@@ -21,6 +21,8 @@ Same 10 dev tasks every time: fastapi_15661 15588 15589 15030, rich_4070 4077 40
 |---|---|---|---|
 | 2026-09-29 | v3.1 anchor (813adeccab43) | 0/7 seen (run cut short) | Loops: the same grep repeated 10-18x (15661, 15030, 4079). `write_file` to /tmp rejected ("escapes workspace"), so repro.py landed in the patch (15588: files_changed 2). `read_file` with start_line malformed 4x (15588). Same file read 6-8x in full (15589, 4070). `edit_file` failed 7x in a row on a 3-line fix the agent had right (4077). `submit_patch` called 10x (4070). Garbled tool call hit the token limit, 3 nudges, no patch (15589). 15588's fix was close to gold but the message wording differed. |
 
+| 2026-09-29 | v4 anchor (ff96a5620938) vs anchor-think (43382c9514eb), user's notebook, same 10 tasks | 0/10 and 0/10 | anchor: prompt fixes took (heredoc repro, sed views, python edit fallback, tests run) but the SAME command still repeats 12-25x (15030, 15589, 4070, 7502); 32 calls avg, 136 s. anchor-think: no loops but ~20 s per step, every task hit the 4-min cap, 8/10 no patch (exit -1). Neither is submittable. Next: thinking off + temperature 1.0 (anchor-t1) and a forced one-line 'Last result / Next' reflection before every call (v4.1 prompt). |
+
 v4 prompt answers each of these: sed -n views, one view per region, "empty search = answer", heredoc scratch files, edit_file retry protocol with a python fallback, submit once then stop, reuse the task's wording. anchor-think is the same prompt with thinking on.
 
 ## Notes on errors
