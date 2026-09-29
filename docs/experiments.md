@@ -6,6 +6,8 @@ Kaggle requires the upload to be named `submission.zip`; `make anchor` / `make p
 write `dist/anchor/submission.zip` and `dist/full/submission.zip`.
 Public LB uses ~60 tasks (~0.017 per task), so differences under ~0.03 are noise.
 
+Leaderboard watch: 2026-09-24 top 0.12 (analyzer+coder notebook). 2026-09-29 top 0.17 (Statistical Science by Lasme, 6 entries), then 0.15, 0.15. Target for a medal-range score: >= 0.17 on ~60 public tasks = 10+ solved.
+
 | # | Date | Zip | sha256 (12) | Commit | What changed | Public LB |
 |---|---|---|---|---|---|---|
 | 1 | 2026-09-24 | anchor.zip (v2) | 1d584c9f1705 | 96542a5 | Single agent, LB#1 sampling (T 0.2, top_k 40, 8192 out, thinking off), research-based prompt, no eval_config | pending |
