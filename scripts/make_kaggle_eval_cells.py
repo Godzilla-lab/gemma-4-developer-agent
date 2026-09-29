@@ -8,7 +8,8 @@ with our eval_config.yaml budgets, the way the scorer reads them.
 
 Usage:
     python3 scripts/make_kaggle_eval_cells.py dist/anchor/submission.zip --out kaggle_cells.txt
-Paste cell A right after the notebook's section 2 (before the vLLM server
+With --full, write ONE cell (kaggle_full_setup.tmpl + cell B) for an empty notebook.
+Otherwise paste cell A right after the notebook's section 2 (before the vLLM server
 starts) and cell B in place of the section 5 code.
 """
 from __future__ import annotations
@@ -107,11 +108,17 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('zip')
     ap.add_argument('--out', default='kaggle_cells.txt')
+    ap.add_argument('--full', action='store_true',
+                    help='one self-contained cell for an empty notebook (setup + vLLM + test)')
     a = ap.parse_args()
     data = Path(a.zip).read_bytes()
     sha = hashlib.sha256(data).hexdigest()[:12]
-    text = (CELL_A.format(b64=base64.b64encode(data).decode(), name=Path(a.zip).as_posix(), sha=sha)
-            + '\n\n' + CELL_B)
+    fmt = dict(b64=base64.b64encode(data).decode(), name=Path(a.zip).as_posix(), sha=sha)
+    if a.full:
+        setup = (Path(__file__).parent / 'kaggle_full_setup.tmpl').read_text()
+        text = setup.format(**fmt) + CELL_B.format().split('\n', 1)[1]
+    else:
+        text = CELL_A.format(**fmt) + '\n\n' + CELL_B.format()
     Path(a.out).write_text(text)
     print(f'wrote {a.out} ({len(text):,} chars) for {a.zip} sha {sha}')
     return 0
