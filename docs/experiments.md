@@ -23,6 +23,8 @@ Same 10 dev tasks every time: fastapi_15661 15588 15589 15030, rich_4070 4077 40
 
 | 2026-09-29 | v4 anchor (ff96a5620938) vs anchor-think (43382c9514eb), user's notebook, same 10 tasks | 0/10 and 0/10 | anchor: prompt fixes took (heredoc repro, sed views, python edit fallback, tests run) but the SAME command still repeats 12-25x (15030, 15589, 4070, 7502); 32 calls avg, 136 s. anchor-think: no loops but ~20 s per step, every task hit the 4-min cap, 8/10 no patch (exit -1). Neither is submittable. Next: thinking off + temperature 1.0 (anchor-t1) and a forced one-line 'Last result / Next' reflection before every call (v4.1 prompt). |
 
+| 2026-09-29 | Kaggle run 1 (gemma-agent-eval-v4): v4 anchor vs anchor-think, 21 tasks (rich 12, fastapi 6, requests 2, httpx 1) | 0/21 vs **1/21** (rich_3718, 10 calls, 105 s) | Resources flat over 42 task-runs: RSS ~1.1 GB, 171 GB RAM free, disk unchanged, 0 leftover sandboxes, so the scorer's compute error is not a leak in our agent. anchor: 29 calls avg, 130 s, 13 empty patches. anchor-think: 19 calls avg, 230 s (15/21 hit the 4-min cap), 15 empty patches, but 6 substantive patches incl. rich_4070 1464 chars, fastapi_15280 5619 chars. Thinking on is slower but far more purposeful; solves need ~10 decisive steps. |
+
 v4 prompt answers each of these: sed -n views, one view per region, "empty search = answer", heredoc scratch files, edit_file retry protocol with a python fallback, submit once then stop, reuse the task's wording. anchor-think is the same prompt with thinking on.
 
 ## Notes on errors
