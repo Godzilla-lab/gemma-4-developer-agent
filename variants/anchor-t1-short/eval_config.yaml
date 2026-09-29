@@ -1,0 +1,6 @@
+# Short, decisive budget: solved runs take ~10-17 steps in our Kaggle runs;
+# the rest is looping. 120 tasks x 3 min = 6 h, safely inside the 12 h limit.
+evaluation:
+  max_time_minutes: 3
+  max_tool_calls: 20
+  max_turns: 28

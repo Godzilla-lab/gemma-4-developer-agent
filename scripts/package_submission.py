@@ -60,6 +60,9 @@ def stage_variant(src: Path, variant_dir: Path, stage: Path) -> Path:
     for name in ROOT_CONFIG_NAMES:
         (stage / name).unlink(missing_ok=True)
     shutil.copy(variant_dir / "agent.yaml", stage / "agent.yaml")
+    # A variant may carry its own per-task budgets.
+    if (variant_dir / "eval_config.yaml").is_file():
+        shutil.copy(variant_dir / "eval_config.yaml", stage / "eval_config.yaml")
     return stage
 
 

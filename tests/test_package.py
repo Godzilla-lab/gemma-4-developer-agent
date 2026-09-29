@@ -78,3 +78,12 @@ def test_parse_patch_counts():
     p = parse_patch(patch)
     assert p["files"] == ["pkg/x.py", "pkg/new.py"]
     assert (p["added"], p["removed"], p["hunks"]) == (2, 1, 2)
+
+
+def test_variant_eval_config_overrides_default(tmp_path):
+    variant = tmp_path / "v"
+    variant.mkdir()
+    (variant / "agent.yaml").write_text((REPO / "variants" / "anchor" / "agent.yaml").read_text())
+    (variant / "eval_config.yaml").write_text("evaluation:\n  max_time_minutes: 3\n  max_tool_calls: 20\n")
+    stage = package_submission.stage_variant(REPO / "submission", variant, tmp_path / "stage")
+    assert "max_tool_calls: 20" in (stage / "eval_config.yaml").read_text()

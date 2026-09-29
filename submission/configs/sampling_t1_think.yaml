@@ -1,0 +1,9 @@
+# Thinking ON with Gemma 4 default sampling (temperature 1.0, top_k 64): run 1 showed
+# thinking on is purposeful but slow; run 2 showed T1.0 breaks loops. Test both together.
+temperature: 1.0
+top_p: 0.95
+top_k: 64
+max_output_tokens: 8192
+thinking_config:
+  thinking_budget: 4096
+  include_thoughts: true
