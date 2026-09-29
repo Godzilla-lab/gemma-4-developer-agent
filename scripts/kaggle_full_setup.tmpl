@@ -1,5 +1,5 @@
-# === ONE CELL: full test of OUR agent on Kaggle (needs GPU L4 x4 + 3 inputs) ===
-import glob, importlib, io, os, shutil, subprocess, sys, zipfile, base64
+# === ONE CELL: test OUR agent(s) on Kaggle (needs GPU L4 x4, internet OFF, 3 inputs) ===
+import glob, importlib, io, os, shutil, subprocess, sys, zipfile, base64, time
 from pathlib import Path
 
 os.environ['LITELLM_LOCAL_MODEL_COST_MAP'] = 'True'
@@ -18,7 +18,7 @@ def find_input(patterns, what):
             hits = sorted(glob.glob('/kaggle/input/' + '*/' * depth + pat))
             if hits:
                 return Path(hits[-1]).parent if pat.endswith(('.json', '.jsonl')) else Path(hits[-1])
-    raise RuntimeError(f'MISSING INPUT: {{what}}. In the right panel click "+ Add Input", add it, then run again.')
+    raise RuntimeError(f'MISSING INPUT: {what}. In the right panel click "+ Add Input", add it, then run again.')
 
 WHEELHOUSE_DIR = find_input(['gemma-4-developer-agent-wheelhouse'], 'dataset gemma-4-developer-agent-wheelhouse (by metric)')
 DATA_DIR = find_input(['tasks.jsonl'], 'competition gemma-4-developer-agent')
@@ -42,11 +42,11 @@ for w in WHEELHOUSE_DIR.glob('*.whl'):
     if not target.exists():
         os.symlink(w, target)
 wheels = sorted(str(w) for w in tmp_whl.glob('*.whl'))
-print(f'Installing {{len(wheels)}} wheels...')
+print(f'Installing {len(wheels)} wheels...')
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '--no-deps', '--force-reinstall', *wheels], check=True)
 importlib.invalidate_caches()
 
-# 2. Tasks, and OUR agent unpacked from the embedded zip
+# 2. Tasks, and OUR agent(s) unpacked from the embedded zips
 from swegemma.models import load_tasks
 WORKING_DIR = Path('/kaggle/working')
 WORKING_DIR.mkdir(parents=True, exist_ok=True)
@@ -54,11 +54,15 @@ TASKS_PATH = DATA_DIR / 'tasks.jsonl'
 tasks = load_tasks(TASKS_PATH)
 GRAPH_DIR = str(DATA_DIR / 'graphs')
 EMBEDDINGS_DIR = str(DATA_DIR / 'embeddings')
-ZIP_B64 = "{b64}"  # {name}, sha256 {sha}
-AGENT_DIR = WORKING_DIR / 'our_submission'
-shutil.rmtree(AGENT_DIR, ignore_errors=True)
-zipfile.ZipFile(io.BytesIO(base64.b64decode(ZIP_B64))).extractall(AGENT_DIR)
-print(len(tasks), 'tasks; our agent:', sorted(str(p.relative_to(AGENT_DIR)) for p in AGENT_DIR.rglob('*') if p.is_file()))
+{zips_block}
+AGENT_DIRS = {}
+for name, b64 in ZIPS.items():
+    d = WORKING_DIR / 'agents' / name
+    shutil.rmtree(d, ignore_errors=True)
+    zipfile.ZipFile(io.BytesIO(base64.b64decode(b64))).extractall(d)
+    AGENT_DIRS[name] = d
+    print(f'{len(tasks)} tasks; agent {name}:', sorted(str(p.relative_to(d)) for p in d.rglob('*') if p.is_file()))
+FIRST_AGENT = next(iter(AGENT_DIRS.values()))
 
 # 4. Start vLLM exactly like the organizers' notebook (takes 5-15 min)
 import litellm, torch
@@ -67,15 +71,15 @@ from swegemma.config import ALLOWED_ADAPTER_EXTENSIONS
 from swegemma.models.discovery import validate_single_declared_model
 litellm.drop_params = True
 TARGET_MODEL_NAME = 'gemma-4-31b-it-qat-w4a16-ct'
-declared_model = validate_single_declared_model(AGENT_DIR)
-adapters = discover_adapters(str(AGENT_DIR), adapter_extensions=ALLOWED_ADAPTER_EXTENSIONS)
+declared_model = validate_single_declared_model(FIRST_AGENT)
+adapters = discover_adapters(str(FIRST_AGENT), adapter_extensions=ALLOWED_ADAPTER_EXTENSIONS)
 gpu_count = torch.cuda.device_count() if torch.cuda.is_available() else 0
 if gpu_count < 4:
-    raise RuntimeError(f'Only {{gpu_count}} GPUs. Set Session options > ACCELERATOR > GPU L4 x4, then run again.')
+    raise RuntimeError(f'Only {gpu_count} GPUs. Set Session options > ACCELERATOR > GPU L4 x4, then run again.')
 vllm_cfg = VllmConfig(
     model=str(MODEL_PATH), port=8000, host='127.0.0.1',
     tool_call_parser='gemma4', reasoning_parser='gemma4',
-    default_chat_template_kwargs={{'enable_thinking': True}},
+    default_chat_template_kwargs={'enable_thinking': True},
     max_model_len=32768,
     dtype='bfloat16' if torch.cuda.is_bf16_supported() else 'auto',
     gpu_memory_utilization=0.90, enable_auto_tool_choice=True,
@@ -89,4 +93,79 @@ models = server_instance.create_model_registry(
     aliases=[declared_model, TARGET_MODEL_NAME], model_prefix='openai/', api_key='EMPTY',
 )
 
-# 5. Run OUR agent on a spread of dev tasks
+# 5. Run each agent on the same spread of dev tasks
+import asyncio, concurrent.futures
+import pandas as pd, yaml
+from google.adk.agents.context_cache_config import ContextCacheConfig
+from google.adk.apps._configs import EventsCompactionConfig
+from swegemma.config import EvalConfig, build_submission_limits
+from swegemma.evaluate import Evaluator
+
+def run_sync(coro_or_fn, *args, **kwargs):
+    fn = (lambda: coro_or_fn(*args, **kwargs)) if callable(coro_or_fn) else (lambda: coro_or_fn)
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+    if loop is not None and loop.is_running():
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            return pool.submit(lambda: asyncio.run(fn())).result()
+    return asyncio.run(fn())
+
+# Fixed spread across repos. Change N_PER_REPO for a bigger or smaller run (~2-4 min per task).
+N_PER_REPO = {'fastapi': 4, 'rich': 3, 'requests': 2, 'httpx': 1}
+picked = []
+for repo, n in N_PER_REPO.items():
+    picked += [t for t in tasks if t.repo.split('/')[-1] == repo][:n]
+print('Tasks:', [t.instance_id for t in picked])
+limits, gen_constraints = build_submission_limits()
+
+rows = []
+t0 = time.time()
+for name, agent_dir in AGENT_DIRS.items():
+    # Budgets exactly as the scorer reads them: only these four keys, missing = no limit.
+    ev = yaml.safe_load((agent_dir / 'eval_config.yaml').read_text()).get('evaluation', {})
+    print(f'\n######## agent {name} | eval_config: {ev}')
+    eval_config = EvalConfig(
+        tasks_path=TASKS_PATH,
+        snapshots_dir=DATA_DIR / 'snapshots',
+        results_dir=WORKING_DIR / 'results' / name,
+        submission_dir=agent_dir,
+        models=models,
+        sandbox='subprocess',
+        timeout_seconds=ev.get('timeout_seconds'),
+        max_time_minutes=ev.get('max_time_minutes'),
+        max_tool_calls=ev.get('max_tool_calls'),
+        max_turns=ev.get('max_turns'),
+        limits=limits,
+        generation_constraints=gen_constraints,
+        adapter_manifest=adapters,
+        context_cache_config=ContextCacheConfig(min_tokens=2048, ttl_seconds=1800, cache_intervals=10),
+        events_compaction_config=EventsCompactionConfig(
+            compaction_interval=15, overlap_size=2, token_threshold=14336, event_retention_size=5,
+        ),
+        graph_dir=GRAPH_DIR,
+        embeddings_dir=EMBEDDINGS_DIR,
+        wheels_dir=DATA_DIR / 'wheels',
+        verbose=False,
+    )
+    evaluator = Evaluator(eval_config)
+    for idx, task in enumerate(picked, start=1):
+        try:
+            r = run_sync(evaluator.evaluate_task, task=task, task_index=idx, total_tasks=len(picked))
+            rows.append(dict(agent=name, id=task.instance_id, resolved=bool(r.resolved),
+                             patch_chars=len(r.agent_patch or ''), tool_calls=r.tool_calls,
+                             seconds=round(r.duration_seconds), exit_code=r.test_exit_code))
+        except Exception as e:  # keep going; a crash here is exactly what we need to see
+            rows.append(dict(agent=name, id=task.instance_id, resolved=False, patch_chars=0, tool_calls=None,
+                             seconds=None, exit_code=f'CRASH {type(e).__name__}: {e}'[:200]))
+        print(rows[-1])
+        pd.DataFrame(rows).to_csv(WORKING_DIR / 'our_eval.csv', index=False)
+
+df = pd.DataFrame(rows)
+print('\n==================== SUMMARY (send this) ====================')
+print(df.to_string(index=False))
+print(df.groupby('agent').agg(resolved=('resolved', 'sum'), tasks=('id', 'count'),
+                              empty_patches=('patch_chars', lambda s: int((s == 0).sum())),
+                              avg_calls=('tool_calls', 'mean'), avg_sec=('seconds', 'mean')).round(1).to_string())
+print(f'total {(time.time() - t0) / 60:.1f} min')

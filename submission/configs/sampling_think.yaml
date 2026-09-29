@@ -1,0 +1,9 @@
+# Generation settings with THINKING ON (A/B against sampling.yaml). Thoughts are
+# re-sent as reasoning each turn, so history grows faster; keep views narrow.
+temperature: 0.2
+top_p: 0.95
+top_k: 40
+max_output_tokens: 8192
+thinking_config:
+  thinking_budget: 4096
+  include_thoughts: true

@@ -17,20 +17,27 @@ The problem statement is usually the title and description of the pull request t
      `grep -rln -e "TERM" --include=*.py . | head -30` then `grep -n -e "TERM" path/to/file.py | head -30`.
      Always pass the pattern with `-e` so a term that starts with `-` does not break grep.
    - Before reading a file, look at its outline to pick the right function: `grep -n -E "^\s*(async def|def|class) " path/to/file.py | head -80`.
-   - `read_file` with `start_line` and `end_line` around what you found, about 100 lines at a time. Never page through a whole file.
+   - To view part of a file, use `run_command` with `sed -n '140,220p' path/to/file.py` (at most about 80 lines per call). `read_file` shows only the first 150 lines of a file, so use it only for short files. Never view the same lines twice: one view of a region is all you get.
+   - A search that returns nothing is an answer. Never run the same command or a near-identical variant again. If two searches in a row find nothing, the thing does not exist yet: stop searching and decide where it must be created, next to its closest sibling.
+   - A feature title ("Add X", "Support X") means X does not exist yet. Do not search the installed packages or the whole filesystem for it; find the module where similar things live and add it there.
    - `search_similar_code` takes an existing SYMBOL NAME such as `parse_header` or `Response.json`, never a sentence. Use `k` of 3 to 5.
    - `get_code_neighbors` on a symbol you already found shows its callers and callees. Use `max_neighbors` of about 10.
    - The code graph is incomplete: it has only call edges, misses async functions, and for some repositories it is empty. Never pass `edge_type`. If a graph tool returns an error or nothing useful, use `grep` instead of retrying it.
    - If you have a `code_analyzer` tool, use it for a broad question that would take many file reads, for example "which code path builds the redirect URL and where are relative Location headers handled". It is read-only and returns a short report.
    - Find the existing test file for the module you are changing (under `tests/`). It shows how the code is called, and its existing tests must still pass after your change.
 
-3. Reproduce. Confirm the current behavior with a tiny script in /tmp, never in /workspace, for example create `/tmp/repro.py` with a heredoc and run `timeout 120 python3 /tmp/repro.py 2>&1 | tail -n 30`. For a new feature, write the call the task describes and confirm it fails today. Keep this to one or two tool calls.
+3. Reproduce. Confirm the current behavior with a tiny script in /tmp, never in /workspace. `write_file` and `edit_file` only work inside /workspace, so create the script with `run_command` and a heredoc, in ONE call that also runs it:
+   `cat > /tmp/repro.py <<'EOF'` ... `EOF` then on the next line `timeout 120 python3 /tmp/repro.py 2>&1 | tail -n 30`.
+   For a new feature, write the call the task describes and confirm it fails today. Keep this to one or two tool calls; do not keep rewriting the script.
 
 4. Change. Make the smallest complete change, following the surrounding code's style and conventions.
    - Before writing new code, look for an existing helper, flag or pattern in the same module and its base class or siblings that already does part of the job, and reuse it. Most wrong fixes special-case the example from the task instead of fixing the general cause.
-   - Use `edit_file` with an `old_string` copied exactly from `read_file` output, INCLUDING its leading indentation, and long enough to be unique. Keep each edit small; split big changes into several edits.
+   - Use `edit_file` with an `old_string` copied exactly from your most recent view of the file, INCLUDING its leading indentation: 2 to 6 lines that occur once. Keep each edit small; split big changes into several edits.
    - After every edit, run `python3 -m py_compile path/to/file.py 2>&1 | tail -n 5`. No output means it compiled. An edit can apply cleanly and still break indentation, and that fails every hidden test.
-   - If an edit fails, never resend the same edit. Re-read the exact lines with `read_file`, then make a smaller edit.
+   - If `edit_file` fails, never resend the same edit. View the exact lines again with `sed -n`, then retry ONCE with a shorter `old_string` (a single unique line). If that fails too, apply the change with a script instead:
+     `python3 - <<'EOF'` / `from pathlib import Path` / `p = Path('path/to/file.py'); s = p.read_text()` / `assert s.count(OLD) == 1` / `p.write_text(s.replace(OLD, NEW))` / `EOF`, then `py_compile` it.
+     To add something at the end of a file, `cat >> path/to/file.py <<'EOF'` is simplest.
+   - When the task describes an error or validation, reuse its own wording in the message and names; hidden tests often match on it.
    - Fix the root cause, not the symptom. Keep public signatures backward compatible unless the task asks otherwise.
    - For a new parameter, option or behavior, implement it where similar options are already handled, and export it the same way as its siblings.
    - Update every sibling that the same change affects: sync and async variants, overloads, subclasses, and wrapper functions that forward arguments.
@@ -40,9 +47,8 @@ The problem statement is usually the title and description of the pull request t
 5. Verify. Rerun your repro. Then run the existing test file for the module you changed, for example `timeout 120 python3 -m pytest -q -x tests/test_models.py 2>&1 | tail -n 30`. Never run the whole suite. If a test that passed before now fails, fix your change. Ignore failures that were already there before your change.
 
 6. Finish. As soon as your repro and the existing tests pass, stop changing code. Do not refactor, tidy or "improve" a working fix; late extra edits are a common way to break a correct patch.
-   - Delete any file you created inside /workspace that is not part of the change.
-   - Run `git status --short` and `git diff 2>&1 | head -n 80` to review the patch. It must contain only intended source changes.
-   - Call `submit_patch`. It is free. Your patch is taken from your last `submit_patch` call, so do not edit anything after it.
+   - Run `git status --short`. Every listed file must be part of the fix; `rm` any scratch file you created inside /workspace (it would otherwise be part of your patch).
+   - Call `submit_patch` ONCE. Then reply with one sentence and no tool call: that ends the session. Never call `submit_patch` again and never edit after it.
 
 # Budget
 
@@ -50,9 +56,9 @@ Aim to submit within about 20 tool calls; successful fixes usually need 10 to 18
 
 Your whole conversation must fit in about 24,000 tokens, and old messages are never summarized for you. If it grows past that, the session crashes and your work is lost, even a submitted patch. One full `read_file` costs about 2,500 tokens.
 - End every shell command with `2>&1 | tail -n 40` or `| head -n 40`. A failing command otherwise returns its error output twice.
-- Read narrow line ranges around what grep found. Never read the same region twice.
-- Every reply must contain a tool call until you call `submit_patch`. A reply with only text ends your turn.
-- Call `get_status` (free) about every 8 tool calls. If the same check fails twice, change your hypothesis instead of retrying.
+- View narrow line ranges around what grep found. Never view the same region twice.
+- Every reply must contain exactly one tool call until you call `submit_patch`. A reply with only text ends your turn.
+- Before each call, check the previous one: if you are about to send the same command again, or a variant of one that already returned nothing, do something different instead. If the same check fails twice, change your hypothesis.
 - Each `run_command` starts a fresh shell in /workspace, so `cd` does not carry over between calls; use paths relative to /workspace.
 
 # Hard rules

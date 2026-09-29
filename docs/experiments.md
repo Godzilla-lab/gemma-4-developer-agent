@@ -12,6 +12,15 @@ Public LB uses ~60 tasks (~0.017 per task), so differences under ~0.03 are noise
 | 2 | 2026-09-24 | submission.zip (v3 anchor) | 5c78da5bc5c5 | 52a1468 | + eval_config (35 tool calls, 45 turns), harness/paper-backed prompt rules | **Error: Notebook Exceeded Allowed Compute** |
 | 3 | next | submission.zip (v3.1 anchor) | 813adeccab43 | see git log | v3 + `max_time_minutes: 4` (host: tasks run sequentially, 12 h overrun errors the run) + `timeout 120` on every python/pytest command, no servers/background jobs (agent commands share the model's machine with no resource limits) | — |
 
+## Local runs on Kaggle (organizers' harness, 4xL4, `scripts/make_kaggle_eval_cells.py`)
+Same 10 dev tasks every time: fastapi_15661 15588 15589 15030, rich_4070 4077 4079, requests_7505 7502, httpx_3672.
+
+| Run | Agent | Resolved | What the traces showed |
+|---|---|---|---|
+| 2026-09-29 | v3.1 anchor (813adeccab43) | 0/7 seen (run cut short) | Loops: the same grep repeated 10-18x (15661, 15030, 4079). `write_file` to /tmp rejected ("escapes workspace"), so repro.py landed in the patch (15588: files_changed 2). `read_file` with start_line malformed 4x (15588). Same file read 6-8x in full (15589, 4070). `edit_file` failed 7x in a row on a 3-line fix the agent had right (4077). `submit_patch` called 10x (4070). Garbled tool call hit the token limit, 3 nudges, no patch (15589). 15588's fix was close to gold but the message wording differed. |
+
+v4 prompt answers each of these: sed -n views, one view per region, "empty search = answer", heredoc scratch files, edit_file retry protocol with a python fallback, submit once then stop, reuse the task's wording. anchor-think is the same prompt with thinking on.
+
 ## Notes on errors
 - v3 error, likely causes: (1) no per-task time cap. The host said hidden tasks run one after another and a 12 h overrun errors the run. (2) The Kaggle sandbox is `subprocess`, with no memory, disk or process limits (`swegemma/sandbox/subprocess.py`), so a runaway agent command can take the notebook down. v3.1 guards against both. If v3.1 also errors, submit the unmodified official sample next to check the pipeline.
 
