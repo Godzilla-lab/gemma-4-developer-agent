@@ -27,6 +27,8 @@ Same 10 dev tasks every time: fastapi_15661 15588 15589 15030, rich_4070 4077 40
 
 | 2026-09-29 | Kaggle run 2 (gemma-agent-eval-run2): v4.1 prompt ('Last result / Next' line), anchor T0.2 vs anchor-t1 T1.0/top_k 64, thinking off, same 21 tasks | 0/21 vs **1/21** (rich_4077, 17 calls, 70 s) | T1.0 writes far more real patches (12 vs 7 non-empty) at the same speed (160 s avg); T0.2 still loops (30 calls avg, 14 empty). Resources flat again. rich_4006 verification hung (exit 124, 519 s). Three variants now solve 1/21 each, on different tasks (think: 3718; t1: 4077). |
 
+| 2026-09-29 | Kaggle run 3 (gemma-agent-eval-run3): anchor-t1-think (thinking on + T1.0, 4 min/35) vs anchor-t1-short (thinking off + T1.0 + short prompt, 3 min/20), same 21 tasks | **1/21** (rich_4077 again, 34 calls, 205 s) vs 0/21 | t1-think: 19 empty patches, 18/21 hit the cap; T1.0 makes thinking slower, not better. t1-short: fast (112 s, 16 calls), 12 real patches, 0 solves; 2 tasks ended with 0 tool calls. Across runs 1-3 every variant tops out at 1/21; the ceiling for prompt/sampling changes is reached. Decision: upload anchor-t1 v4.1 (c046adec745d); next lever is structural (analyzer-first sub-agent), then training. |
+
 v4 prompt answers each of these: sed -n views, one view per region, "empty search = answer", heredoc scratch files, edit_file retry protocol with a python fallback, submit once then stop, reuse the task's wording. anchor-think is the same prompt with thinking on.
 
 ## Notes on errors
