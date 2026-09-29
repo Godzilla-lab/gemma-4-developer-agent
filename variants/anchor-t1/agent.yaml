@@ -1,0 +1,20 @@
+# Anchor variant, thinking OFF, temperature 1.0 / top_k 64 (loop-breaking A/B).
+# Built by `python3 scripts/package_submission.py --variant anchor`, which
+# replaces submission/agent.yaml with this file and packs only the files it
+# references (prompts/system.md, configs/sampling_t1.yaml). Lowest load risk;
+# use it for the first leaderboard score.
+name: swe_coder
+model: gemma-4-31b-it-qat-w4a16-ct
+description: Autonomous software engineer that implements a requested change with a minimal patch.
+instruction: !include prompts/system.md
+generate_content_config: !include configs/sampling_t1.yaml
+tools:
+  - run_command
+  - get_status
+  - submit_patch
+  - read_file
+  - edit_file
+  - write_file
+  - search_similar_code
+  - get_code_neighbors
+  - get_code_subgraph

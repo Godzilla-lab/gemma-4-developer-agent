@@ -1,0 +1,10 @@
+# Thinking OFF with Gemma 4's default sampling (temperature 1.0, top_k 64), an A/B
+# against sampling.yaml (0.2 / 40): at low temperature the model repeats the same
+# tool call many times in a row; more sampling diversity may break those loops.
+temperature: 1.0
+top_p: 0.95
+top_k: 64
+max_output_tokens: 8192
+thinking_config:
+  thinking_budget: 4096
+  include_thoughts: false
