@@ -113,7 +113,24 @@ def run_sync(coro_or_fn, *args, **kwargs):
     return asyncio.run(fn())
 
 # Fixed spread across repos. Change N_PER_REPO for a bigger or smaller run (~2-4 min per task).
-N_PER_REPO = {'fastapi': 4, 'rich': 3, 'requests': 2, 'httpx': 1}
+# rich first: gold patches fail locally for most fastapi (starlette 1.6 / missing wheels) and
+# 8 requests tasks (py3.13 SSL), see forum 743973, so rich is the cleanest local signal.
+N_PER_REPO = {'rich': 12, 'fastapi': 6, 'httpx': 1, 'requests': 2}
+
+def resources():
+    # Notebook RSS, free RAM, disk on /tmp and /kaggle/working, leftover sandboxes: spot leaks
+    # that could explain 'Notebook Exceeded Allowed Compute' on the scorer.
+    import resource, shutil as _sh, glob as _g
+    rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
+    mem = {}
+    for line in open('/proc/meminfo'):
+        k, v = line.split(':', 1)
+        if k in ('MemAvailable', 'MemTotal'):
+            mem[k] = int(v.split()[0]) // 1024
+    d_tmp, d_work = _sh.disk_usage('/tmp'), _sh.disk_usage('/kaggle/working')
+    return dict(rss_mb=rss_mb, mem_avail_mb=mem.get('MemAvailable'), mem_total_mb=mem.get('MemTotal'),
+                tmp_used_gb=round(d_tmp.used / 1e9, 1), work_used_gb=round(d_work.used / 1e9, 1),
+                sandboxes=len(_g.glob('/tmp/swegemma_sandbox_*')))
 picked = []
 for repo, n in N_PER_REPO.items():
     picked += [t for t in tasks if t.repo.split('/')[-1] == repo][:n]
@@ -151,6 +168,7 @@ for name, agent_dir in AGENT_DIRS.items():
     )
     evaluator = Evaluator(eval_config)
     for idx, task in enumerate(picked, start=1):
+        t1 = time.time()
         try:
             r = run_sync(evaluator.evaluate_task, task=task, task_index=idx, total_tasks=len(picked))
             rows.append(dict(agent=name, id=task.instance_id, resolved=bool(r.resolved),
@@ -159,13 +177,15 @@ for name, agent_dir in AGENT_DIRS.items():
         except Exception as e:  # keep going; a crash here is exactly what we need to see
             rows.append(dict(agent=name, id=task.instance_id, resolved=False, patch_chars=0, tool_calls=None,
                              seconds=None, exit_code=f'CRASH {type(e).__name__}: {e}'[:200]))
-        print(rows[-1])
+        rows[-1]['wall_s'] = round(time.time() - t1)
+        rows[-1].update(resources())
+        print('RESULT', rows[-1], flush=True)
         pd.DataFrame(rows).to_csv(WORKING_DIR / 'our_eval.csv', index=False)
 
 df = pd.DataFrame(rows)
 print('\n==================== SUMMARY (send this) ====================')
-print(df.to_string(index=False))
+print(df.drop(columns=['mem_total_mb'], errors='ignore').to_string(index=False))
 print(df.groupby('agent').agg(resolved=('resolved', 'sum'), tasks=('id', 'count'),
                               empty_patches=('patch_chars', lambda s: int((s == 0).sum())),
-                              avg_calls=('tool_calls', 'mean'), avg_sec=('seconds', 'mean')).round(1).to_string())
+                              avg_calls=('tool_calls', 'mean'), avg_sec=('seconds', 'mean'), avg_wall=('wall_s', 'mean')).round(1).to_string())
 print(f'total {(time.time() - t0) / 60:.1f} min')
