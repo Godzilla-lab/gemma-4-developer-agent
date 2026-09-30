@@ -3,26 +3,29 @@
 #
 # !include resolves relative to THIS file and ".." is rejected by the harness,
 # so this agent's prompt lives under sub_agents/prompts/ and its sampling
-# settings are inlined rather than shared with configs/sampling.yaml.
+# settings are inlined rather than shared with configs/sampling_t1.yaml.
+#
+# Thinking OFF and temperature 1.0 / top_k 64 like the coder: thinking on costs
+# ~20 s per step on 4xL4 (Kaggle runs 1 and 3) and the analyzer's time counts
+# against the coder's 4-minute task budget. Its tool calls and LLM turns count
+# against max_tool_calls / max_turns too, so the prompt caps it at 8 calls.
 name: code_analyzer
 model: gemma-4-31b-it-qat-w4a16-ct
 description: >-
-  Read-only code navigator. Give it a concrete question (for example "where is the
-  Content-Length header computed for streamed requests, and which tests cover it?").
-  It returns file paths, line numbers, the relevant code, and a root-cause hypothesis.
-  It never modifies files.
+  Read-only code navigator. Give it the task in one request and it returns the
+  file paths, line numbers and current code that must change, plus a fix
+  suggestion. It never modifies files. Call it once, as your first tool call.
 instruction: !include prompts/code_analyzer.md
 generate_content_config:
-  temperature: 0.2
+  temperature: 1.0
   top_p: 0.95
   top_k: 64
-  max_output_tokens: 6144
+  max_output_tokens: 4096
   thinking_config:
     thinking_budget: 2048
-    include_thoughts: true
+    include_thoughts: false
 tools:
-  - read_file
   - run_command
+  - read_file
   - search_similar_code
   - get_code_neighbors
-  - get_code_subgraph

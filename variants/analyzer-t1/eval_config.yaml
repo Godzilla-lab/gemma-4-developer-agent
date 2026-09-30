@@ -1,0 +1,7 @@
+# Same 4-minute cap as anchor-t1 (the analyzer's time is inside it), with 5
+# more tool calls and turns because the analyzer's ~8 calls and ~9 LLM turns
+# share the coder's budget. budget_warning still fires with 10 calls left.
+evaluation:
+  max_time_minutes: 4
+  max_tool_calls: 40
+  max_turns: 50
