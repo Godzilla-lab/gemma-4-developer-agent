@@ -12,7 +12,7 @@ Leaderboard watch: 2026-09-24 top 0.12 (analyzer+coder notebook). 2026-09-29 top
 |---|---|---|---|---|---|---|
 | 1 | 2026-09-24 | anchor.zip (v2) | 1d584c9f1705 | 96542a5 | Single agent, LB#1 sampling (T 0.2, top_k 40, 8192 out, thinking off), research-based prompt, no eval_config | pending |
 | 2 | 2026-09-24 | submission.zip (v3 anchor) | 5c78da5bc5c5 | 52a1468 | + eval_config (35 tool calls, 45 turns), harness/paper-backed prompt rules | **Error: Notebook Exceeded Allowed Compute** |
-| 3 | 2026-09-30 | submission.zip (v4.1 anchor-t1) | c046adec745d | 867be01 | v3 + `max_time_minutes: 4` (host: tasks run sequentially, 12 h overrun errors the run) v4.1 prompt ('Last result / Next' line, sed views, heredoc scratch, python edit fallback), thinking off, T1.0/top_k 64, 4 min/35 calls/45 turns | **0.06** (rank ~704; run took ~7 h) |
+| 3 | 2026-09-30 | submission.zip (v4.1 anchor-t1) | c046adec745d | 867be01 | v4.1 prompt ('Last result / Next' line, sed views, heredoc scratch, python edit fallback, timeout 120), thinking off, T1.0/top_k 64, 4 min/35 calls/45 turns | **0.06** (rank ~704; scoring took ~7 h) |
 
 ## Local runs on Kaggle (organizers' harness, 4xL4, `scripts/make_kaggle_eval_cells.py`)
 Same 10 dev tasks every time: fastapi_15661 15588 15589 15030, rich_4070 4077 4079, requests_7505 7502, httpx_3672.
