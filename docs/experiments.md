@@ -14,6 +14,17 @@ Leaderboard watch: 2026-09-24 top 0.12 (analyzer+coder notebook). 2026-09-29 top
 | 2 | 2026-09-24 | submission.zip (v3 anchor) | 5c78da5bc5c5 | 52a1468 | + eval_config (35 tool calls, 45 turns), harness/paper-backed prompt rules | **Error: Notebook Exceeded Allowed Compute** |
 | 3 | 2026-09-30 | submission.zip (v4.1 anchor-t1) | c046adec745d | 867be01 | v4.1 prompt ('Last result / Next' line, sed views, heredoc scratch, python edit fallback, timeout 120), thinking off, T1.0/top_k 64, 4 min/35 calls/45 turns | **0.06** (rank ~704; scoring took ~7 h) |
 
+## 2026-09-30 strategy change (research/08_competitor_intel.md)
+Every public score of 0.12-0.15 is one byte-identical bundle (romanrozen / kozykappa): coder with 6 tools + read-only
+analyzer AgentTool (skip_summarization: true, full issue), T0.2 / top_k 40, thinking off, 8192 out, ~450-word generic
+prompt, NO eval_config (scorer defaults), no skills. Black Cat's ablation shows each of our choices costing points:
+hard 4-5 min caps (0.08), T1.0 (0.06), long rule-heavy prompts (0.05). A byte-identical zip varies +-2 tasks.
+- `submission_top15/`: that bundle rebuilt from the notebook source; compiles with the official compiler.
+- `submission_top15_plus/`: the same plus four one-line fixes backed by our traces and the forum:
+  heredoc for /tmp/repro.py (write_file rejects /tmp), python str.replace fallback after repeated edit_file
+  failures (double-JSON escaping, D744272), no rerunning the same command (our loop traces), analyzer
+  search_similar_code with k=3 and no broad class names (context overflow, D744577).
+
 ## Local runs on Kaggle (organizers' harness, 4xL4, `scripts/make_kaggle_eval_cells.py`)
 Same 10 dev tasks every time: fastapi_15661 15588 15589 15030, rich_4070 4077 4079, requests_7505 7502, httpx_3672.
 
