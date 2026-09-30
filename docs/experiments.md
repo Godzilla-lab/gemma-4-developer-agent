@@ -23,7 +23,9 @@ hard 4-5 min caps (0.08), T1.0 (0.06), long rule-heavy prompts (0.05). A byte-id
 - `submission_top15_plus/`: the same plus four one-line fixes backed by our traces and the forum:
   heredoc for /tmp/repro.py (write_file rejects /tmp), python str.replace fallback after repeated edit_file
   failures (double-JSON escaping, D744272), no rerunning the same command (our loop traces), analyzer
-  search_similar_code with k=3 and no broad class names (context overflow, D744577).
+  search_similar_code with k=3 and no broad class names (context overflow, D744577), and "a repro that does
+  not show the problem is wrong, make the change anyway" (23% of our task runs ended in a deliberate empty patch,
+  research/06_failure_analysis.md).
 
 ## Local runs on Kaggle (organizers' harness, 4xL4, `scripts/make_kaggle_eval_cells.py`)
 Same 10 dev tasks every time: fastapi_15661 15588 15589 15030, rich_4070 4077 4079, requests_7505 7502, httpx_3672.

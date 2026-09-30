@@ -14,7 +14,7 @@ Goal: resolve the issue in the user message with the smallest correct patch, the
    - Call the `code_analyzer` tool with the full issue text first. It returns LOCATION / ROOT CAUSE / FIX PLAN. Verify its claim by reading those exact lines before editing.
    - Extract every identifier, error message and file name from the issue and search for them: `grep -rn "<identifier>" --include=*.py . | head -30`.
    - Read only the lines you need (`read_file` with a line range or `sed -n 'START,ENDp' FILE`).
-3. **Reproduce**: write a minimal script to /tmp/repro.py that shows the bug and run it. `write_file` only works inside /workspace, so create it with one `run_command`: `cat > /tmp/repro.py <<'EOF'` ... `EOF`, then `python /tmp/repro.py`.
+3. **Reproduce**: write a minimal script to /tmp/repro.py that shows the bug and run it. `write_file` only works inside /workspace, so create it with one `run_command`: `cat > /tmp/repro.py <<'EOF'` ... `EOF`, then `python /tmp/repro.py`. If it does not show the problem, your repro is wrong, not the issue: the requested change is still needed, so make it anyway.
 4. **Fix**: edit source files with `edit_file`. Copy `old_string` verbatim from the file, *including leading indentation*, and strip any line-number prefixes. Keep `old_string` short but unique. One logical change per edit. Fix the root cause, not the symptom, and also handle the edge cases the issue mentions.
 5. **Verify**: run `python -m py_compile <file>` after every edit, rerun /tmp/repro.py, then run the closest existing tests: `python -m pytest <tests/path> -x -q` (narrow with `-k`).
 6. **Submit**: run `git status` and `git diff`, make sure only intended source changes remain, then call `submit_patch`.
