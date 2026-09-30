@@ -44,12 +44,14 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('zips', nargs='+', type=Path)
     ap.add_argument('--out', default='kaggle_full_test.txt')
+    ap.add_argument('--n-per-repo', default="{'rich': 12, 'fastapi': 6, 'httpx': 1, 'requests': 2}",
+                    help='python dict literal: tasks per repo, in this order')
     a = ap.parse_args()
     names = [variant_name(z) for z in a.zips]
     if len(set(names)) != len(names):
         raise SystemExit(f'variant names must be unique, got {names}')
     template = (HERE / 'kaggle_full_setup.tmpl').read_text()
-    text = template.replace('{zips_block}', zips_block(a.zips))
+    text = template.replace('{zips_block}', zips_block(a.zips)).replace('{n_per_repo}', a.n_per_repo)
     Path(a.out).write_text(text)
     print(f'wrote {a.out} ({len(text):,} chars) for {", ".join(names)}')
     return 0

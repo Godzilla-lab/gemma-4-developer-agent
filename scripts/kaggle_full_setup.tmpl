@@ -115,7 +115,7 @@ def run_sync(coro_or_fn, *args, **kwargs):
 # Fixed spread across repos. Change N_PER_REPO for a bigger or smaller run (~2-4 min per task).
 # rich first: gold patches fail locally for most fastapi (starlette 1.6 / missing wheels) and
 # 8 requests tasks (py3.13 SSL), see forum 743973, so rich is the cleanest local signal.
-N_PER_REPO = {'rich': 12, 'fastapi': 6, 'httpx': 1, 'requests': 2}
+N_PER_REPO = {n_per_repo}
 
 def resources():
     # Notebook RSS, free RAM, disk on /tmp and /kaggle/working, leftover sandboxes: spot leaks
@@ -141,7 +141,9 @@ rows = []
 t0 = time.time()
 for name, agent_dir in AGENT_DIRS.items():
     # Budgets exactly as the scorer reads them: only these four keys, missing = no limit.
-    ev = yaml.safe_load((agent_dir / 'eval_config.yaml').read_text()).get('evaluation', {})
+    # No eval_config.yaml (like the public 0.15 bundle) = scorer defaults: every key None = no limit.
+    ev_path = agent_dir / 'eval_config.yaml'
+    ev = (yaml.safe_load(ev_path.read_text()) or {}).get('evaluation', {}) if ev_path.exists() else {}
     print(f'\n######## agent {name} | eval_config: {ev}')
     eval_config = EvalConfig(
         tasks_path=TASKS_PATH,
