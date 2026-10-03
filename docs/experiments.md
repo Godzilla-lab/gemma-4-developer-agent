@@ -30,6 +30,15 @@ hard 4-5 min caps (0.08), T1.0 (0.06), long rule-heavy prompts (0.05). A byte-id
   not show the problem is wrong, make the change anyway" (23% of our task runs ended in a deliberate empty patch,
   research/06_failure_analysis.md).
 
+## 2026-10-03 post-update picture (research/10_public_notebooks_oct3.md)
+The romanrozen bundle scores 0.08-0.10 for every team since the Sep 30 update (0.12-0.15 before); our 0.10 is the best
+post-update sample. Likeliest cause: tool results now JSON-encoded once, measured edit_file failures 22% -> 62% (744272).
+No public notebook scores above 0.12; the 0.17/0.24 teams use unpublished methods.
+- `submission_top15_esc/`: clean bundle + ONE sentence in the Fix step telling the model how to read the JSON escapes
+  (\" \n \\) and to write real characters in old_string/new_string. Compiles; sha df2f51d368cd.
+- Final ranking uses the other ~50% of hidden tasks (private split, same 12 h run); pick 2 final submissions that
+  are robust, not public-LB-lucky, and preferably different from each other.
+
 ## Local runs on Kaggle (organizers' harness, 4xL4, `scripts/make_kaggle_eval_cells.py`)
 Same 10 dev tasks every time: fastapi_15661 15588 15589 15030, rich_4070 4077 4079, requests_7505 7502, httpx_3672.
 
