@@ -1,0 +1,132 @@
+# === ONE CELL: test OUR agent(s) on Kaggle (needs GPU L4 x4, internet OFF, 3 inputs) ===
+import glob, importlib, io, os, shutil, subprocess, sys, zipfile, base64, time
+from pathlib import Path
+
+os.environ['LITELLM_LOCAL_MODEL_COST_MAP'] = 'True'
+os.environ['TRANSFORMERS_NO_TF'] = '1'
+os.environ['VLLM_WORKER_MULTIPROC_METHOD'] = 'spawn'
+os.environ['VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS'] = '1'
+os.environ['VLLM_ENGINE_READY_TIMEOUT_S'] = '1200'
+os.environ['VLLM_NO_USAGE_STATS'] = '1'
+os.environ['OTEL_SDK_DISABLED'] = 'true'
+os.environ['PYTORCH_CUDA_ALLOC_CONF'] = 'expandable_segments:True'
+
+def find_input(patterns, what):
+    # Find an attached input by shallow globbing (never walk the huge competition data).
+    for depth in range(0, 6):
+        for pat in patterns:
+            hits = sorted(glob.glob('/kaggle/input/' + '*/' * depth + pat))
+            if hits:
+                return Path(hits[-1]).parent if pat.endswith(('.json', '.jsonl')) else Path(hits[-1])
+    raise RuntimeError(f'MISSING INPUT: {what}. In the right panel click "+ Add Input", add it, then run again.')
+
+WHEELHOUSE_DIR = find_input(['gemma-4-developer-agent-wheelhouse'], 'dataset gemma-4-developer-agent-wheelhouse (by metric)')
+DATA_DIR = find_input(['tasks.jsonl'], 'competition gemma-4-developer-agent')
+MODEL_PATH = find_input(['gemma-4-31b-it-qat-w4a16-ct/*/config.json', 'gemma-4-31b-it-qat-w4a16-ct/config.json'],
+                        'model google/gemma-4, variation gemma-4-31b-it-qat-w4a16-ct')
+print('wheelhouse:', WHEELHOUSE_DIR, '| data:', DATA_DIR, '| model:', MODEL_PATH)
+
+# 1. Install the official wheelhouse (same as the organizers' notebook)
+for pth_pattern in ('/usr/local/lib/python*/dist-packages/*cutlass*.pth', '/usr/local/lib/python*/site-packages/*cutlass*.pth'):
+    for pth in glob.glob(pth_pattern):
+        try:
+            os.unlink(pth)
+        except OSError:
+            pass
+tmp_whl = Path('/tmp/wheelhouse')
+tmp_whl.mkdir(parents=True, exist_ok=True)
+for w in WHEELHOUSE_DIR.glob('*.whl'):
+    if 'cutlass' in w.name.lower():
+        continue
+    target = tmp_whl / (w.name.replace('cu128', '+cu128') if ('cu128' in w.name and '+' not in w.name) else w.name)
+    if not target.exists():
+        os.symlink(w, target)
+wheels = sorted(str(w) for w in tmp_whl.glob('*.whl'))
+print(f'Installing {len(wheels)} wheels...')
+subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '--no-deps', '--force-reinstall', *wheels], check=True)
+importlib.invalidate_caches()
+
+
+# === LoRA smoke test: does an adapter change outputs on the scorer's own vLLM stack? ===
+import json, urllib.request, torch
+from safetensors import safe_open
+from safetensors.torch import save_file
+
+SAMPLE = DATA_DIR / 'sample_submission'
+print('sample_submission files:', sorted(str(p.relative_to(SAMPLE)) for p in SAMPLE.rglob('*') if p.is_file())[:50])
+ad_dirs = sorted(p.parent for p in SAMPLE.rglob('adapter_config.json'))
+print('SAMPLE ADAPTERS:', ad_dirs)
+src_ad = ad_dirs[0]
+cfg = json.loads((src_ad / 'adapter_config.json').read_text())
+print('ADAPTER_CONFIG:', json.dumps(cfg))
+st = next(src_ad.glob('*.safetensors'))
+tensors = {}
+with safe_open(str(st), 'pt') as f:
+    keys = list(f.keys())
+    for k in keys:
+        tensors[k] = f.get_tensor(k)
+print('N_KEYS:', len(keys), 'size MB:', st.stat().st_size / 1e6)
+for k in keys[:12]:
+    t = tensors[k]; print('KEY:', k, tuple(t.shape), t.dtype, 'absmean=%.4g' % t.float().abs().mean())
+mods = sorted({k.split('.lora_')[0].split('.')[-1] for k in keys})
+print('MODULE TYPES:', mods)
+
+# Loud copy: random A and B so any working LoRA path visibly changes logits.
+g = torch.Generator().manual_seed(0)
+loud = {k: (torch.randn(t.shape, generator=g) * 0.05).to(t.dtype) for k, t in tensors.items()}
+SUB = WORKING_DIR / 'loudsub'
+shutil.rmtree(SUB, ignore_errors=True)
+shutil.copytree(SAMPLE, SUB, ignore=shutil.ignore_patterns('adapters'))
+(SUB / 'adapters' / 'loud_lora').mkdir(parents=True)
+(SUB / 'adapters' / 'loud_lora' / 'adapter_config.json').write_text(json.dumps(cfg))
+save_file(loud, str(SUB / 'adapters' / 'loud_lora' / 'adapter_model.safetensors'))
+
+import litellm
+from adk_submission import VllmConfig, VllmServer, discover_adapters
+from swegemma.config import ALLOWED_ADAPTER_EXTENSIONS
+adapters = discover_adapters(str(SUB), adapter_extensions=ALLOWED_ADAPTER_EXTENSIONS)
+print('DISCOVERED:', adapters)
+TARGET_MODEL_NAME = 'gemma-4-31b-it-qat-w4a16-ct'
+vllm_cfg = VllmConfig(
+    model=str(MODEL_PATH), port=8000, host='127.0.0.1',
+    tool_call_parser='gemma4', reasoning_parser='gemma4',
+    default_chat_template_kwargs={'enable_thinking': False},
+    max_model_len=32768, dtype='bfloat16',
+    gpu_memory_utilization=0.90, enable_auto_tool_choice=True,
+    enable_lora=True, max_loras=8, max_lora_rank=128,
+    tensor_parallel_size=4, startup_timeout=60 * 20,
+)
+server = VllmServer(vllm_cfg, adapter_manifest=adapters)
+server.start()
+base_url = server.base_url.rstrip('/')
+if not base_url.endswith('/v1'):
+    base_url += '/v1'
+models_list = json.loads(urllib.request.urlopen(base_url + '/models').read())
+names = [m['id'] for m in models_list['data']]
+print('SERVED MODELS:', names)
+
+def chat(model, prompt, max_tokens=40):
+    body = dict(model=model, messages=[{'role': 'user', 'content': prompt}], temperature=0, max_tokens=max_tokens,
+                logprobs=True, top_logprobs=3)
+    req = urllib.request.Request(base_url + '/chat/completions', data=json.dumps(body).encode(),
+                                 headers={'Content-Type': 'application/json'})
+    t0 = time.time()
+    r = json.loads(urllib.request.urlopen(req, timeout=600).read())
+    dt = time.time() - t0
+    ch = r['choices'][0]
+    lp = [(x['token'], round(x['logprob'], 3)) for x in (ch.get('logprobs') or {}).get('content', [])[:5]]
+    return ch['message'].get('content'), lp, r.get('usage', {}).get('completion_tokens'), dt
+
+P = 'List the first ten prime numbers, comma separated.'
+base = chat(TARGET_MODEL_NAME, P)
+print('BASE:', base)
+for name in [n for n in names if 'loud' in n]:
+    out = chat(name, P)
+    print(f'LORA[{name}]:', out)
+    print('RESULT:', 'DIFFERENT (adapter works)' if (out[0] != base[0] or out[1] != base[1]) else 'IDENTICAL (adapter has no effect)')
+LONG = 'Write a detailed 400-word explanation of how Python dictionaries work internally.'
+b = chat(TARGET_MODEL_NAME, LONG, 512); print('SPEED base: %s tok in %.1fs = %.1f tok/s' % (b[2], b[3], b[2] / b[3]))
+for name in [n for n in names if 'loud' in n][:1]:
+    l = chat(name, LONG, 512); print('SPEED lora: %s tok in %.1fs = %.1f tok/s' % (l[2], l[3], l[2] / l[3]))
+server.stop()
+print('SMOKE TEST DONE')
