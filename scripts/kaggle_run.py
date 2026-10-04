@@ -30,6 +30,9 @@ SOURCES = dict(
     datasetDataSources=['metric/gemma-4-developer-agent-wheelhouse'],
     modelDataSources=['google/gemma-4/Other/gemma-4-31b-it-qat-w4a16-ct/2'],
 )
+# The organizers' starter notebook image (Python 3.12). Newer Kaggle images are Python 3.13, which the
+# cp312 wheelhouse cannot install into ("not a supported wheel on this platform").
+DOCKER_IMAGE = 'gcr.io/kaggle-private-byod/python@sha256:37c64f7dd9c54116ecd1bcc88817c5469b88387388fade02bfa8bf3fc647d461'
 
 
 def call(path: str, body: dict | None = None, raw: bool = False):
@@ -62,7 +65,7 @@ def push(args) -> None:
         slug=f'{USER}/{args.slug}', newTitle=args.title or args.slug,
         text=notebook_json(text), language='python', kernelType='notebook',
         isPrivate=True, enableGpu=True, enableTpu=False, enableInternet=False,
-        machineShape='NvidiaL4', dockerImagePinningType='original',
+        machineShape='NvidiaL4', dockerImagePinningType='original', dockerImage=DOCKER_IMAGE,
         categoryIds=[], kernelDataSources=[], **SOURCES,
     )
     res = call('/kernels/push', body)
