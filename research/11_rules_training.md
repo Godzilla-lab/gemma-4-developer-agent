@@ -16,3 +16,11 @@
 - 3.5d/3.6a: no private sharing of code or data outside the team; public forum/notebook sharing only. Teams up to 5,
   mergers allowed if combined submission count fits.
 - 3.4b: no hand labelling of test data (irrelevant: hidden tasks are never seen).
+
+## Adapter format the scorer expects (from competition sample_submission, Kaggle smoke test 2026-10-04)
+- sample_submission ships `adapters/main_lora` and `adapters/tool_lora` (PEFT LORA, task_type CAUSAL_LM,
+  base_model_name_or_path `google/gemma-4-31b-it-qat-w4a16-ct`, r 4, alpha 8, target q_proj/o_proj, layer 0 only).
+- Key layout: `base_model.model.model.language_model.layers.{N}.self_attn.{q_proj,o_proj}.lora_{A,B}.weight`,
+  bf16. Shapes: q_proj A (r, 5376), B (8192, r); o_proj A (r, 8192), B (5376, r) -> hidden 5376, q dim 8192.
+- lora_B is all zeros in the sample (no-op adapter), so the sample alone cannot show whether adapters take effect.
+  train_lora.py must save with `--key-prefix base_model.model.model.language_model.`.

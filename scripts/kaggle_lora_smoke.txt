@@ -52,6 +52,7 @@ import json, urllib.request, torch
 from safetensors import safe_open
 from safetensors.torch import save_file
 
+WORKING_DIR = Path('/kaggle/working'); WORKING_DIR.mkdir(parents=True, exist_ok=True)
 SAMPLE = DATA_DIR / 'sample_submission'
 print('sample_submission files:', sorted(str(p.relative_to(SAMPLE)) for p in SAMPLE.rglob('*') if p.is_file())[:50])
 ad_dirs = sorted(p.parent for p in SAMPLE.rglob('adapter_config.json'))
@@ -73,7 +74,7 @@ print('MODULE TYPES:', mods)
 
 # Loud copy: random A and B so any working LoRA path visibly changes logits.
 g = torch.Generator().manual_seed(0)
-loud = {k: (torch.randn(t.shape, generator=g) * 0.05).to(t.dtype) for k, t in tensors.items()}
+loud = {k: (torch.randn(t.shape, generator=g) * 0.2).to(t.dtype) for k, t in tensors.items()}
 SUB = WORKING_DIR / 'loudsub'
 shutil.rmtree(SUB, ignore_errors=True)
 shutil.copytree(SAMPLE, SUB, ignore=shutil.ignore_patterns('adapters'))
