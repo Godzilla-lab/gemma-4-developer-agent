@@ -69,3 +69,17 @@ v4 prompt answers each of these: sed -n views, one view per region, "empty searc
 - Temperature 1.0 / top_k 64 (Gemma default) vs 0.2 / 40.
 - Full submission.zip (analyzer sub-agent + skill) vs anchor.
 - Keyword-to-entity search skill script (LocAgent / AutoCodeRover style).
+
+## 2026-10-04 next candidate from the papers: code_search in the analyzer
+LocAgent's ablation (-19 file accuracy without keyword-to-entity search) and Agentless (skeletons beat full files) are
+the strongest untested paper results; our offline benchmark (research/07) has code_search vote-ranked Hit@1 43% vs grep
+33% on all 129 dev tasks. Added as a STRUCTURAL change, not a coder rule (rule additions cost points, row 5 vs 6):
+- skill `skills/code-search` (SKILL.md + scripts/code_search.py, no references/ so each call re-sends only ~19 KB),
+  attached to the read-only `code_analyzer` only; one line added to prompts/analyzer.md. Coder prompt untouched.
+- `submission_top15_cs/` = top15-esc + this (dist/top15-cs, sha f3c0e07a17ec).
+- `submission_top15_cs_clean/` = clean top15 + this (dist/top15-cs-clean, sha 8244b02593be).
+- Both compile with the official compiler. End-to-end through ADK's own skill wrapper (SkillToolset ->
+  _SkillScriptCodeExecutor -> python3 /workspace/.adk_exec_*.py, mirroring adk_eval_core AdkSandboxCodeExecutor):
+  find/outline/refs/miss all return status success, the temp exec file is removed, nothing is written to the
+  workspace (index cache lives in /tmp), so patches are unaffected.
+- Submit whichever matches the better base after row 7 scores (esc >= 0.10 -> top15-cs, else top15-cs-clean).

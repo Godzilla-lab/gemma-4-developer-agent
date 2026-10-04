@@ -101,7 +101,7 @@ def _short_ann(node, depth=0):
 def signature(node):
     a = node.args
     parts = []
-    pos = list(a.posonlyargs) + list(a.args)
+    pos = list(getattr(a, "posonlyargs", [])) + list(a.args)
     n_defaults = len(a.defaults)
     for i, arg in enumerate(pos):
         text = arg.arg
