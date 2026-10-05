@@ -24,3 +24,16 @@
   bf16. Shapes: q_proj A (r, 5376), B (8192, r); o_proj A (r, 8192), B (5376, r) -> hidden 5376, q dim 8192.
 - lora_B is all zeros in the sample (no-op adapter), so the sample alone cannot show whether adapters take effect.
   train_lora.py must save with `--key-prefix base_model.model.model.language_model.`.
+
+## Smoke test result (Kaggle 4xL4, wheelhouse v28 vLLM 0.19.1, 2026-10-05): adapters have NO effect
+- Setup: the sample adapter (layer 0, q_proj/o_proj, r 4, alpha 8) with every lora_A and lora_B replaced by
+  N(0, 0.2) noise, discovered by `discover_adapters` and served by the harness's own `VllmServer`.
+  Expected delta on o_proj alone is order 10 per hidden unit at layer 0, which should wreck the output.
+- vLLM lists `loud_lora` as a served model and routes requests to it (decode slows 39.1 -> 34.1 tok/s, so the
+  LoRA kernels run), but at temperature 0 the text and top logprobs are identical to the base model
+  ("2, 3, 5, ... 29", every logprob ~0). RESULT: IDENTICAL.
+- Same symptom as forum 743508 (LoRA weights reset through the YOCO alias of the decoder layers); staff said it
+  was fixed in wheelhouse v23, but it reproduces on v28 here.
+- Consequence: a LoRA adapter would score exactly like the base model unless the private scorer uses a different
+  vLLM build. Do not spend GPU money on training until this is fixed and re-verified. Repro:
+  scripts/kaggle_lora_smoke.txt (kernel godzilla1215/gemma-lora-smoke v4).
