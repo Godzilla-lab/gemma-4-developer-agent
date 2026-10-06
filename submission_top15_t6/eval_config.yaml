@@ -1,0 +1,5 @@
+# Per-task wall-clock cap only. 12 h / ~120 hidden tasks = 6 min average; without a cap
+# top15-cs-clean exceeded the 12 h runtime (2026-10-05) and the clean bundle took ~12.5 h.
+# No call or turn caps (Black Cat: tight caps cost points).
+evaluation:
+  max_time_minutes: 6
