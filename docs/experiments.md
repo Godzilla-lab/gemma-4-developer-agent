@@ -92,3 +92,8 @@ top15-cs-clean exceeded Kaggle's 12 h runtime and got no score. agent_runner kee
 - `submission_top15_cs_t6/` = top15-cs-clean + `eval_config.yaml` with only `max_time_minutes: 6` (12 h / ~120 tasks).
   dist/top15-cs-t6, sha 63271b243e02, compiles with the official compiler.
 - LoRA: adapters load and route but have no effect on v28 vLLM (research/11); training paused.
+- Diagnostic (Kaggle 4xL4, kernel gemma-diag-cs-t6, 3 dev tasks): rich_4077 resolved (37 calls, 93 s), but rich_4070 and
+  requests_7505 ran the full 6 minutes with **0 coder tool calls and an empty patch** ("Agent exceeded session timeout").
+  The coder's first action is the analyzer AgentTool; with the code-search skill the analyzer never returns, so the task
+  burns its whole budget inside the sub-agent. On the scorer this happened on every task -> 0.00. The skill-in-AgentTool
+  path is unusable as built; code_search stays out. Control top15-t6 (clean + cap only) goes in on 2026-10-07.
