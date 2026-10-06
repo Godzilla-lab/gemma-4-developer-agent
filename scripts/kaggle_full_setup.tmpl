@@ -175,7 +175,8 @@ for name, agent_dir in AGENT_DIRS.items():
             r = run_sync(evaluator.evaluate_task, task=task, task_index=idx, total_tasks=len(picked))
             rows.append(dict(agent=name, id=task.instance_id, resolved=bool(r.resolved),
                              patch_chars=len(r.agent_patch or ''), tool_calls=r.tool_calls,
-                             seconds=round(r.duration_seconds), exit_code=r.test_exit_code))
+                             seconds=round(r.duration_seconds), exit_code=r.test_exit_code,
+                             error=str(getattr(r, 'error', '') or '')[:300]))
         except Exception as e:  # keep going; a crash here is exactly what we need to see
             rows.append(dict(agent=name, id=task.instance_id, resolved=False, patch_chars=0, tool_calls=None,
                              seconds=None, exit_code=f'CRASH {type(e).__name__}: {e}'[:200]))
