@@ -68,7 +68,15 @@ FIRST_AGENT = next(iter(AGENT_DIRS.values()))
 import litellm, torch
 from adk_submission import VllmConfig, VllmServer, discover_adapters
 from swegemma.config import ALLOWED_ADAPTER_EXTENSIONS
-from swegemma.models.discovery import validate_single_declared_model
+try:  # swegemma <= 0.2.7
+    from swegemma.models.discovery import validate_single_declared_model
+except ImportError:  # swegemma 0.2.11 (wheelhouse v31, 2026-10-12): moved into adk_submission
+    from adk_submission.discovery import discover_declared_models
+    def validate_single_declared_model(agent_dir):
+        found = sorted(discover_declared_models(agent_dir))
+        if len(found) != 1:
+            raise RuntimeError(f'expected exactly one declared model, got {found}')
+        return found[0]
 litellm.drop_params = True
 TARGET_MODEL_NAME = 'gemma-4-31b-it-qat-w4a16-ct'
 declared_model = validate_single_declared_model(FIRST_AGENT)
