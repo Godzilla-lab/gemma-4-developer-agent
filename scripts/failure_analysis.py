@@ -53,21 +53,23 @@ def norm(path: str) -> str:
     return path
 
 
-def iter_tool_calls(traj: dict):
-    """Yield (function_name, arguments, observation_text) over the trajectory and any sub-agent trajectories."""
+def iter_tool_calls(traj: dict, with_extra: bool = False):
+    """Yield (function_name, arguments, observation_text[, extra]) over the trajectory and any sub-agent
+    trajectories. `extra` carries the harness's author (agent name) and elapsed_s since task start."""
     for step in traj.get('steps') or []:
         obs = step.get('observation') or {}
         obs_text = json.dumps(obs)[:4000] if obs else ''
         for tc in step.get('tool_calls') or []:
-            yield tc.get('function_name', ''), tc.get('arguments') or {}, obs_text
+            row = (tc.get('function_name', ''), tc.get('arguments') or {}, obs_text)
+            yield row + (tc.get('extra') or {},) if with_extra else row
     for sub in traj.get('subagent_trajectories') or []:
-        yield from iter_tool_calls(sub)
+        yield from iter_tool_calls(sub, with_extra)
 
 
 def path_args(args: dict) -> list[str]:
     out = []
     for k, v in args.items():
-        if isinstance(v, str) and k in ('path', 'file_path', 'filename', 'file', 'target_file'):
+        if isinstance(v, str) and k in ('path', 'filepath', 'file_path', 'filename', 'file', 'target_file'):
             out.append(norm(v))
     return out
 
@@ -97,9 +99,20 @@ def trace_facts(traj: dict, gold: list[str]) -> dict:
                 if g in cmd:
                     read.add(g)
     sig = Counter(json.dumps([n, a], sort_keys=True, default=str) for n, a, _ in calls)
+    # Seconds until the first source edit (non-test, outside /tmp), and seconds spent in sub-agents.
+    first_edit_s, sub_s, last = None, 0.0, 0.0
+    for name, args, _, extra in iter_tool_calls(traj, with_extra=True):
+        t = float(extra.get('elapsed_s') or last)
+        if extra.get('author') and extra.get('author') != (traj.get('agent') or {}).get('name') and extra['author'] != 'swe_coder':
+            sub_s += max(t - last, 0)
+        last = t
+        if first_edit_s is None and name in EDIT_TOOLS and any(
+                not p.startswith('/tmp') and not re.search(r'test|repro', p) for p in path_args(args)):
+            first_edit_s = round(t)
     return dict(n_calls=len(calls), names=Counter(names), read=read, edited=edited,
                 failed_edits=failed_edits, max_repeat=max(sig.values(), default=0),
-                submitted='submit_patch' in names, cmds=cmds)
+                submitted='submit_patch' in names, cmds=cmds,
+                first_edit_s=first_edit_s, sub_s=round(sub_s))
 
 
 def label(row: dict, gold: list[str], facts: dict, agent_files: list[str]) -> str:
@@ -154,7 +167,7 @@ def analyse(run_dirs: list[Path], tasks_path: Path) -> list[dict]:
                 edited=sorted(set(agent_files) or facts['edited'])[:4], gold=gold[:4],
                 calls=facts['n_calls'] or row.get('tool_calls'), max_repeat=facts['max_repeat'],
                 seconds=row.get('seconds'), exit_code=row.get('exit_code'),
-                have_trace=tid in traces, error=(row.get('error') or '')[:120],
+                have_trace=tid in traces, first_edit_s=facts['first_edit_s'], sub_s=facts['sub_s'], error=(row.get('error') or '')[:120],
             ))
     return out
 
