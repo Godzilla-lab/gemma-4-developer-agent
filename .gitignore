@@ -24,3 +24,4 @@ venv/
 .env
 kaggle.json
 .DS_Store
+kaggle_out/
