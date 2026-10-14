@@ -173,6 +173,10 @@ for name, agent_dir in AGENT_DIRS.items():
         t1 = time.time()
         try:
             r = run_sync(evaluator.evaluate_task, task=task, task_index=idx, total_tasks=len(picked))
+            pdir = WORKING_DIR / 'results' / name / 'patches'
+            pdir.mkdir(parents=True, exist_ok=True)
+            (pdir / f'{task.instance_id}.patch').write_text(r.agent_patch or '')
+            (pdir / f'{task.instance_id}.test.txt').write_text((r.test_output or '')[-20000:])
             rows.append(dict(agent=name, id=task.instance_id, resolved=bool(r.resolved),
                              patch_chars=len(r.agent_patch or ''), tool_calls=r.tool_calls,
                              seconds=round(r.duration_seconds), exit_code=r.test_exit_code,
@@ -184,6 +188,8 @@ for name, agent_dir in AGENT_DIRS.items():
         rows[-1].update(resources())
         print('RESULT', rows[-1], flush=True)
         pd.DataFrame(rows).to_csv(WORKING_DIR / 'our_eval.csv', index=False)
+        # Full per-task traces + patches (harness writes them under results/) for offline failure analysis.
+        shutil.make_archive(str(WORKING_DIR / 'traces'), 'zip', WORKING_DIR / 'results')
 
 df = pd.DataFrame(rows)
 print('\n==================== SUMMARY (send this) ====================')

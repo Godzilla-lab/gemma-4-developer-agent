@@ -89,6 +89,19 @@ def log(args) -> str:
     return text
 
 
+def output(args) -> None:
+    """Download the notebook's output files (e.g. our_eval.csv, traces.zip) into --dir."""
+    res = call(f'/kernels/output?userName={USER}&kernelSlug={args.slug}')
+    os.makedirs(args.dir, exist_ok=True)
+    for f in res.get('files') or []:
+        name, url = f.get('fileName') or f.get('name'), f.get('url')
+        if not url or (args.only and args.only not in name):
+            continue
+        dest = os.path.join(args.dir, os.path.basename(name))
+        urllib.request.urlretrieve(url, dest)
+        print('saved', dest, os.path.getsize(dest))
+
+
 def wait(args) -> None:
     while True:
         res = call(f'/kernels/status?userName={USER}&kernelSlug={args.slug}')
@@ -103,6 +116,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('push'); p.add_argument('--cell', required=True); p.add_argument('--slug', required=True); p.add_argument('--title')
+    o = sub.add_parser('output'); o.add_argument('--slug', required=True); o.add_argument('--dir', default='kaggle_out'); o.add_argument('--only')
     for name in ('status', 'log', 'wait'):
         q = sub.add_parser(name); q.add_argument('--slug', required=True)
         if name == 'log':
@@ -110,7 +124,7 @@ def main() -> int:
         if name == 'wait':
             q.add_argument('--poll', type=int, default=300)
     args = ap.parse_args()
-    {'push': push, 'status': status, 'log': log, 'wait': wait}[args.cmd](args)
+    {'push': push, 'status': status, 'log': log, 'wait': wait, 'output': output}[args.cmd](args)
     return 0
 
 
