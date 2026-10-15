@@ -88,3 +88,18 @@ Failures: 48/61. Of these, the agent read or grepped a gold file in 41 (85%): "f
 | rich_3675 | WRONG_FIX | y | rich/console.py | rich/console.py, rich/diagnose.py | 18 | 1 | 159 | 1 |
 | rich_3942 | WRONG_FIX | y | repro.py, rich/default_styles.py | rich/default_styles.py, rich/markdown.py | 43 | 3 | 365 | 1 |
 | rich_4006 | WRONG_FIX | y | repro.py, rich/cells.py | rich/cells.py | 23 | 4 | 300 | 1 |
+
+## A/B result: no-analyzer variant (gemma-fa-rich-noan, same 61 tasks), 2026-10-15
+
+| | with analyzer | no analyzer |
+|---|---|---|
+| PASS | 13 | 14 |
+| TIMEOUT_NOEDIT | 20 | **3** |
+| no source edit at all | 27 | 16 |
+| WRONG_FIX | 14 | 21 |
+| WRONG_FILE | 12 | 16 (12 of these only touched a scratch `repro.py`) |
+
+- Fixed 3 (rich_3043, rich_3472, rich_4079); broke 2 (rich_3777, rich_4077, both WRONG_FIX). Net +1, which is within noise.
+- Removing the analyzer gets the agent editing: timeouts drop from 20 to 3, and the first source edit comes at a median of about 75 s on passing tasks.
+  The failures move into WRONG_FIX and scratch-file-only runs, which are now the biggest buckets.
+- Full per-task table: docs/failure_analysis_2026-10-15_rich_noan.md
