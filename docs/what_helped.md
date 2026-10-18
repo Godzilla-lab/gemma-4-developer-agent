@@ -75,3 +75,12 @@ If 1 to 4 each land near the low end, we reach about 0.24 to 0.27. Reaching 0.30
 ## Final-selection rule
 
 Pick two well-confirmed, different designs: the best mean (currently rules) plus the best different fallback (noan, 0.13 × 2).
+
+## Note 2026-10-18: public 0.18 / 0.22 notebooks (see research/12_public_018_022.md)
+- flexonafft's 0.22 bundle (and the 0.24 leader, same family) already contains our road steps 1-4:
+  edit by call 12, 8 min / 28 calls / 80 turns / 240 s, heredoc edit fallback, verify on nearest test.
+  It lacks our /tmp scratch rule and parallel-implementation rule.
+- Noise is about +-0.04 per public run (same bundles: 0.06-0.12; 0.12-0.20), larger than one small change.
+- Time is the binding limit: the 8-minute cap projects to 11.6-13 h for ~120 tasks.
+- Option (not adopted yet; current plan stays bit by bit): after edit12, submit their full
+  procedure + budget plus our two rules as one bundle. 0.30+ likely needs LoRA or better localization.
