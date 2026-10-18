@@ -1,8 +1,8 @@
-# What helped, what didn't, and the road to 0.31
+# What helped, what didn't, and the road to 0.30+
 
 Last updated 2026-10-18. The public LB uses about 58 tasks, so **one task ≈ 0.017**.
 - 0.17 ≈ 10 tasks solved.
-- 0.31 ≈ 18 tasks solved. We need about **+8 tasks**.
+- 0.30 ≈ 17-18 tasks solved. We need about **+8 tasks**.
 
 Noise between identical runs is about ±0.03 (±2 tasks), so judge every change by the mean of 2+ runs and by the per-task dev A/B.
 
@@ -49,7 +49,7 @@ Noise between identical runs is about ±0.03 (±2 tasks), so judge every change 
 
 16 failures never edit source at all: the agent writes its repro (now in /tmp) and stops there.
 
-## Road to 0.31: next changes, one at a time, biggest bucket first
+## Road to 0.30+: next changes, one at a time, biggest bucket first
 
 Each change gets a dev A/B on the same 61 tasks first. Submit only on a clear dev gain (+3 tasks or more).
 
@@ -70,7 +70,7 @@ Each change gets a dev A/B on the same 61 tasks first. Submit only on a clear de
    Expected gain: +1 to +3.
 5. **Prompt parity with the 0.24 notebook:** port its remaining rules (FastAPI `docs_src/` edits, sibling-pattern copying for features), then diff against ours line by line.
 
-If 1 to 4 each land near the low end, we reach about 0.24 to 0.27. Reaching 0.31 likely also needs 5, or a LoRA fine-tune on the dev traces (scaffolding exists: `scripts/build_sft.py`, `scripts/train_lora.py`).
+If 1 to 4 each land near the low end, we reach about 0.24 to 0.27. Reaching 0.30+ likely also needs 5, or a LoRA fine-tune on the dev traces (scaffolding exists: `scripts/build_sft.py`, `scripts/train_lora.py`).
 
 ## Final-selection rule
 
