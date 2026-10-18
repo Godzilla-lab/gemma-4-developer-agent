@@ -103,3 +103,21 @@ Failures: 48/61. Of these, the agent read or grepped a gold file in 41 (85%): "f
 - Removing the analyzer gets the agent editing: timeouts drop from 20 to 3, and the first source edit comes at a median of about 75 s on passing tasks.
   The failures move into WRONG_FIX and scratch-file-only runs, which are now the biggest buckets.
 - Full per-task table: docs/failure_analysis_2026-10-15_rich_noan.md
+
+## A/B result: "rules" variant (gemma-fa-rich-rules, same 61 tasks), 2026-10-18
+
+Caveat: rules uses thinking 512, while the noan dev run used thinking 1024.
+
+| | with analyzer | noan | noan + rules |
+|---|---|---|---|
+| PASS | 13 | 14 | **16** |
+| WRONG_FIX | 14 | 21 | 18 |
+| WRONG_FILE | 12 | 16 | 16 |
+| repro files left in /workspace | - | 24 | **0** |
+| failures with no source edit | 27 | 16 | 16 |
+
+- Against noan, rules fixed 5 tasks (rich_3278, rich_3470, rich_3777, rich_4075, rich_4077) and broke 3 (rich_3472, rich_3882, rich_4079): net +2.
+- The /tmp rule was followed completely: 24 leftover repro files went to 0.
+- But no-source-edit failures stayed at 16. The repro script was a symptom: those runs write the repro (now in /tmp) and still never edit source.
+  The next lever is forcing an edit earlier, for example the 0.24 notebook's "edit by call 12" rule.
+- 19 of the 61 tasks are solved by at least one of the three variants, so run-to-run variance is large.
