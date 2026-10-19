@@ -1,0 +1,7 @@
+# Bit-by-bit step 2 (2026-10-19): only change vs rules = the 0.22/0.24 public notebooks' budget.
+# 8 min / 28 counted calls / 80 turns / 240 s per command (was: 6 min, no call or turn cap).
+evaluation:
+  max_time_minutes: 8
+  max_tool_calls: 28
+  max_turns: 80
+  timeout_seconds: 240
