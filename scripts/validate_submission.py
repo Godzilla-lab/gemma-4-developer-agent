@@ -27,7 +27,9 @@ ROOT_CONFIG_NAMES = ("agent.yaml", "agent.yml", "root_agent.yaml", "root_agent.y
 EVAL_CONFIG_NAME = "eval_config.yaml"
 SKILL_SUBDIRS = {"references", "assets", "scripts"}
 EVAL_CONFIG_KEYS = {"timeout_seconds", "max_tool_calls", "max_time_minutes", "max_turns"}
-ALLOWED_MODEL = "gemma-4-31b-it-qat-w4a16-ct"  # the only variant the competition supports
+ALLOWED_MODEL = "gemma-4-31b-it-qat-w4a16-ct"  # the default variant
+# 12B QAT also runs on the scorer: Gluzdov's public bundle declared it and scored 0.18 (research/12).
+ALLOWED_MODELS = {ALLOWED_MODEL, "gemma-4-12b-it-qat-w4a16-ct"}
 MODEL_PREFIXES = ("openai/", "google/", "hosted_vllm/", "custom/")
 ALLOWED_EXTENSIONS = {".yaml", ".yml", ".md", ".txt", ".py", ".json", ".safetensors"}
 MAX_TOTAL_BYTES = 3 * 1024**3  # strictly less than this
@@ -503,8 +505,8 @@ def check_agents(agents: list[Agent], root: Path, rep: Report) -> None:
     if len(models) > 1:
         rep.error(f"all agents must use ONE base model; found {sorted(models)}")
     for m in models:
-        if m != ALLOWED_MODEL:
-            rep.error(f"model '{m}' is not supported; use '{ALLOWED_MODEL}'")
+        if m not in ALLOWED_MODELS:
+            rep.error(f"model '{m}' is not supported; use one of {sorted(ALLOWED_MODELS)}")
     if len(adapters) > MAX_LORAS:
         rep.error(f"{len(adapters)} adapters exceed max_loras {MAX_LORAS}")
 
