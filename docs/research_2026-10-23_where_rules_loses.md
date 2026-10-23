@@ -34,3 +34,16 @@ dist/rules-tmo (sha ef60b9958531): rules with only the two repro/test commands w
 `timeout 20 ... </dev/null` and `timeout 120 pytest`. No caps, no new rules.
 Expected: recovers part of 3/61 dev tasks and frees ~15 min per 61 tasks; small but low risk.
 The bigger bucket (narrow wrong fixes) needs dev A/B testing before any Kaggle slot.
+
+## Addendum: experiment loops before the first edit (rules run; noan in brackets)
+Experiment-script runs (python -c, /tmp/repro) before the first source edit:
+- passes: 12/16 ran 1-3 (noan 12/14); four ran 5, 6, 10, 17.
+- failures that never edited: 10/16 ran 6-19 (noan 9/16 ran 6-11).
+Candidate dist/rules-3runs (sha 0321cad7e32a): one sentence in Reproduce, "Run at most 3 experiment
+scripts before your first source edit; then edit your best hypothesis and use the script to check the fix."
+Risk: the 4 slow passes. Needs a dev A/B (kaggle_cells/rules-3runs.txt) before or alongside a Kaggle slot.
+
+## Other checks
+- hints_text is empty for all 129 dev tasks, so the agent never gets hints.
+- Hidden tests always extend an existing test file (45/45 failures); passes opened it 9/16, failures 21/45.
+  Weak signal, not acted on.
