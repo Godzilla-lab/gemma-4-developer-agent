@@ -1,0 +1,36 @@
+# Where the rules bundle (0.17) loses: raw-trace research, 2026-10-23
+
+Source: kaggle_out/rich-rules (61 dev tasks, 16 pass), cross-checked on rich-noan and rich.
+Gold patches from data/tasks.jsonl; scorer behaviour from research/05_official_harness.md.
+
+## Failure split (45 failures)
+| bucket | tasks |
+|---|---|
+| right file edited, fix wrong | 24 |
+| no source edit, although the right file was opened | 15 |
+| never opened the right file / edited only wrong files | 6 |
+
+Localization is not the problem: in 15 of 17 no-edit failures the agent touched the gold file
+within its first 1-3 calls (5-10 s), then spent 30-50 calls reading and rerunning /tmp scripts.
+
+## Wrong fixes are too narrow
+- Agent patch median 6 changed lines vs gold 15.5; 10 of 24 are under half the gold size.
+- 16 of 24 changed a different function than the gold fix (same file); 6 missed a second gold file.
+- Test failures are mostly AssertionError (12): behaviour wrong, not crashes.
+
+## Hanging commands
+The prompt says `python /tmp/repro.py` with no timeout; the harness command timeout is 300 s.
+Bugs that hang or wait for input (rich infinite loops, Prompt reading stdin) freeze the task for
+5 of its 6 minutes: rich_4006 (315 s), rich_3480 (314 s), rich_3882 (303 s). In rich_3480 and
+rich_4006 the agent had already confirmed the bug ("Bingo! Infinite loop confirmed") when time ran out.
+eval_config timeout_seconds must stay high: it is also the grading pytest timeout.
+
+## Not a problem
+Edits lost after the last submit_patch: 1 task. Tasks with no submit_patch still get graded
+through the working-tree fallback (4 such tasks passed).
+
+## Candidate built
+dist/rules-tmo (sha ef60b9958531): rules with only the two repro/test commands wrapped in
+`timeout 20 ... </dev/null` and `timeout 120 pytest`. No caps, no new rules.
+Expected: recovers part of 3/61 dev tasks and frees ~15 min per 61 tasks; small but low risk.
+The bigger bucket (narrow wrong fixes) needs dev A/B testing before any Kaggle slot.
