@@ -47,3 +47,15 @@ Risk: the 4 slow passes. Needs a dev A/B (kaggle_cells/rules-3runs.txt) before o
 - hints_text is empty for all 129 dev tasks, so the agent never gets hints.
 - Hidden tests always extend an existing test file (45/45 failures); passes opened it 9/16, failures 21/45.
   Weak signal, not acted on.
+
+## 2026-10-24: Kaggle re-runs are (near-)deterministic
+Every unchanged resubmission repeated its score exactly: think1024 0.12/0.12, think512 0.13/0.13,
+noan 0.13/0.13, rules 0.17/0.17. Our dev runs are not deterministic (rules 16 vs 15, 3 tasks differ),
+but the scorer evidently replays the same trajectories for the same bundle. Consequences:
+- A "confirm" resubmission tells us nothing new; it costs a slot and returns the same number.
+- Each different bundle is one draw. Any prompt change re-rolls the trajectories, so the 0.17 can be a
+  favourable draw for rules on this public half, not a higher true level.
+- Four changes on top of rules all landed at 0.12-0.13 on Kaggle while two of them (tmo 17, 3runs 18)
+  beat both rules dev runs (16, 15). Kaggle single draws cannot rank them; dev paired runs can.
+- Final selection: pick by the best evidence of true level (dev mean + Kaggle), not by the public max,
+  which over-fits the public 50%.
