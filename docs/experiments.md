@@ -117,6 +117,6 @@ top15-cs-clean exceeded Kaggle's 12 h runtime and got no score. agent_runner kee
 ## Dev A/B 2026-10
 | launched (UTC) | slug | bundle | tasks | result |
 |---|---|---|---|---|
-| 2026-10-24 00:05 | gemma-ab-tmo-s1 | rules-tmo ef60b9958531 | rich 48 + requests 13 | running |
+| 2026-10-24 00:05 | gemma-ab-tmo-s1 | rules-tmo ef60b9958531 | rich 48 + requests 13 | **17/61** vs rules run 1 16/61. Fixed 4 (rich_4070, rich_3944, rich_3882, rich_3480), broke 3 (rich_4075, rich_3470, rich_3278); sign p=1.0. Two of the fixes are hang tasks (3480, 3882): the timeout mechanism works. Mean 301 s vs 319 s, 34 vs 40 tasks at the 6-min cap (less runtime risk). The 3 broken ones already flipped between earlier rules/noan runs. |
 | 2026-10-24 00:05 | gemma-ab-3runs-s1 | rules-3runs 0321cad7e32a | rich 48 + requests 13 | running |
 Baseline: kaggle_out/rich-rules (rules, 16/61). Next: gemma-ab-rules-s2 (rules rerun) once a session frees up.
