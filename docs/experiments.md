@@ -34,6 +34,7 @@ Leaderboard watch: 2026-09-24 top 0.12 (analyzer+coder notebook). 2026-09-29 top
 | 22 | 2026-10-21 | submission.zip (rules-12b) | 411a7f1d6503 | 0d48883 | rules with only the model changed to gemma-4-12b-it-qat-w4a16-ct (faster decode; time is the bottleneck, see docs/why_scores_dropped_2026-10-20.md). Submitted via REST 00:05 UTC, ref 57457474 | **no score: "exceeded the allowed runtime"** (>12 h). The faster model did not shorten the run: most tasks still run until the 6-min cap (the agent keeps working; submit_patch does not end a task), and 120 x 6 min is already the whole 12 h. Dropped. |
 | 23 | 2026-10-22 | submission.zip (top15-t6-think512-noan-rules, confirm) | c5583e56cb48 | 90e210d | rules rerun unchanged, to measure its true level (first run 0.17). Submitted via REST 00:05 UTC, ref 57501786 | **0.17** again. Mean of the two rules runs = 0.17: the first score was not luck. Rules stays the base. |
 | 24 | 2026-10-23 | submission.zip (rules-editloop) | e429d053dcf4 | 3aedf4d | rules + one edit-failure fallback line in the Fix step (no caps). Bit-by-bit step 3. Submitted via REST 00:05 UTC, ref 57542130 | **0.13** (below rules 0.17). Dropped; rules stays the base. |
+| 25 | 2026-10-24 | submission.zip (rules-tmo) | ef60b9958531 | 295c3b3 | rules + repro runs wrapped in `timeout 20 ... </dev/null`, pytest in `timeout 120` (hanging repro scripts cost 3 dev tasks 5 min each). Submitted via REST 00:05 UTC, ref 57575767 | pending |
 
 ## 2026-09-30 strategy change (research/08_competitor_intel.md)
 Every public score of 0.12-0.15 is one byte-identical bundle (romanrozen / kozykappa): coder with 6 tools + read-only
@@ -112,3 +113,10 @@ top15-cs-clean exceeded Kaggle's 12 h runtime and got no score. agent_runner kee
   The coder's first action is the analyzer AgentTool; with the code-search skill the analyzer never returns, so the task
   burns its whole budget inside the sub-agent. On the scorer this happened on every task -> 0.00. The skill-in-AgentTool
   path is unusable as built; code_search stays out. Control top15-t6 (clean + cap only) goes in on 2026-10-07.
+
+## Dev A/B 2026-10
+| launched (UTC) | slug | bundle | tasks | result |
+|---|---|---|---|---|
+| 2026-10-24 00:05 | gemma-ab-tmo-s1 | rules-tmo ef60b9958531 | rich 48 + requests 13 | running |
+| 2026-10-24 00:05 | gemma-ab-3runs-s1 | rules-3runs 0321cad7e32a | rich 48 + requests 13 | running |
+Baseline: kaggle_out/rich-rules (rules, 16/61). Next: gemma-ab-rules-s2 (rules rerun) once a session frees up.
