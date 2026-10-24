@@ -119,6 +119,6 @@ top15-cs-clean exceeded Kaggle's 12 h runtime and got no score. agent_runner kee
 |---|---|---|---|---|
 | 2026-10-24 00:05 | gemma-ab-tmo-s1 | rules-tmo ef60b9958531 | rich 48 + requests 13 | **17/61** vs rules run 1 16/61. Fixed 4 (rich_4070, rich_3944, rich_3882, rich_3480), broke 3 (rich_4075, rich_3470, rich_3278); sign p=1.0. Two of the fixes are hang tasks (3480, 3882): the timeout mechanism works. Mean 301 s vs 319 s, 34 vs 40 tasks at the 6-min cap (less runtime risk). The 3 broken ones already flipped between earlier rules/noan runs. |
 | 2026-10-24 00:05 | gemma-ab-3runs-s1 | rules-3runs 0321cad7e32a | rich 48 + requests 13 | **18/61** vs rules run 1 16/61. Fixed 4 (rich_4079, rich_3882, rich_3676, rich_3480), broke 2 (rich_4075, rich_3470); sign p=0.69. rich_3676 and rich_4079 never solved by any earlier run. Mean 321 s, 39 at cap. |
-| 2026-10-24 06:05 | gemma-ab-rules-s2 | rules c5583e56cb48 (rerun) | rich 48 + requests 13 | running |
-| queued | gemma-ab-tmo3runs-s1 | tmo-3runs 106b3bb51dfe (both changes) | rich 48 + requests 13 | waiting for a free session |
+| 2026-10-24 06:05 | gemma-ab-rules-s2 | rules c5583e56cb48 (rerun) | rich 48 + requests 13 | **15/61** (run 1: 16/61; the two runs disagree on 3 tasks). Mean 300 s, 35 at cap. Baseline mean 15.5. tmo vs run 2: fixed 3 broke 1 (p=0.62). 3runs vs run 2: fixed 3 broke 0 (p=0.25). |
+| not run | gemma-ab-tmo3runs-s1 | tmo-3runs 106b3bb51dfe (both changes) | rich 48 + requests 13 | weekly GPU quota used up on 2026-10-24 12:05; retry after the next reset |
 Baseline: kaggle_out/rich-rules (rules, 16/61). Next: gemma-ab-rules-s2 (rules rerun) once a session frees up.
