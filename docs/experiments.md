@@ -35,6 +35,7 @@ Leaderboard watch: 2026-09-24 top 0.12 (analyzer+coder notebook). 2026-09-29 top
 | 23 | 2026-10-22 | submission.zip (top15-t6-think512-noan-rules, confirm) | c5583e56cb48 | 90e210d | rules rerun unchanged, to measure its true level (first run 0.17). Submitted via REST 00:05 UTC, ref 57501786 | **0.17** again. Mean of the two rules runs = 0.17: the first score was not luck. Rules stays the base. |
 | 24 | 2026-10-23 | submission.zip (rules-editloop) | e429d053dcf4 | 3aedf4d | rules + one edit-failure fallback line in the Fix step (no caps). Bit-by-bit step 3. Submitted via REST 00:05 UTC, ref 57542130 | **0.13** (below rules 0.17). Dropped; rules stays the base. |
 | 25 | 2026-10-24 | submission.zip (rules-tmo) | ef60b9958531 | 295c3b3 | rules + repro runs wrapped in `timeout 20 ... </dev/null`, pytest in `timeout 120` (hanging repro scripts cost 3 dev tasks 5 min each). Submitted via REST 00:05 UTC, ref 57575767 | **0.13** on Kaggle, although dev was 17/61 vs rules 15.5. Not the base. |
+| 26 | 2026-10-25 | submission.zip (tmo-3runs) | 106b3bb51dfe | 80147bf | rules + timeouts on repro/test runs + at most 3 experiment scripts before the first source edit (dev: tmo 17/61, 3runs 18/61 vs rules 16 and 15). Submitted via REST 00:05 UTC, ref 57610562 | pending |
 
 ## 2026-09-30 strategy change (research/08_competitor_intel.md)
 Every public score of 0.12-0.15 is one byte-identical bundle (romanrozen / kozykappa): coder with 6 tools + read-only
