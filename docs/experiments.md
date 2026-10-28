@@ -37,6 +37,7 @@ Leaderboard watch: 2026-09-24 top 0.12 (analyzer+coder notebook). 2026-09-29 top
 | 25 | 2026-10-24 | submission.zip (rules-tmo) | ef60b9958531 | 295c3b3 | rules + repro runs wrapped in `timeout 20 ... </dev/null`, pytest in `timeout 120` (hanging repro scripts cost 3 dev tasks 5 min each). Submitted via REST 00:05 UTC, ref 57575767 | **0.13** on Kaggle, although dev was 17/61 vs rules 15.5. Not the base. |
 | 26 | 2026-10-25 | submission.zip (tmo-3runs) | 106b3bb51dfe | 80147bf | rules + timeouts on repro/test runs + at most 3 experiment scripts before the first source edit (dev: tmo 17/61, 3runs 18/61 vs rules 16 and 15). Submitted via REST 00:05 UTC, ref 57610562 | **0.12** on Kaggle. Not the base. |
 | 27 | 2026-10-26 | submission.zip (rules-3runs) | 0321cad7e32a | e1fd855 | rules + at most 3 experiment scripts before the first source edit (best single dev run, 18/61 vs rules 16 and 15). Submitted via REST 00:06 UTC, ref 57646485 | **0.10** (scored 2026-10-27). Best dev run, worst Kaggle score: dev 61-task counts do not predict the Kaggle draw. |
+| 28 | 2026-10-28 | submission.zip (flexonafft-022) | ab20bbe74ad8 | (this commit) | Public flexonafft budget-aware bundle copied unchanged (Apache 2.0; publicly scored 0.22): 31B, temp 0.2, thinking 4096, 8 min / 28 calls / timeout 240. User said submit. Ref 57731319 | pending |
 
 ## 2026-09-30 strategy change (research/08_competitor_intel.md)
 Every public score of 0.12-0.15 is one byte-identical bundle (romanrozen / kozykappa): coder with 6 tools + read-only
