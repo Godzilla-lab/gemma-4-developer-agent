@@ -16,7 +16,8 @@ research/12_public_018_022.md.
 | rules-tmo | `timeout` on repro/test runs | 17 | 0.13 |
 | tmo-3runs | tmo + max 3 experiment scripts | - | 0.12 |
 | rules-3runs | max 3 experiment scripts | **18** | **0.10** |
-| flexonafft-022 | public 0.22 bundle, unchanged | - | pending (row 28) |
+| flexonafft-022 | public 0.22 bundle, unchanged (8 min) | - | error, likely >12 h (row 28) |
+| flexonafft-7min | same, 7 min cap | - | **0.17** (row 29) |
 
 ## 2. What we learned about the score itself
 
