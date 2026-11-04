@@ -20,6 +20,7 @@ research/12_public_018_022.md.
 | flexonafft-7min | same, 7 min cap | - | **0.17** (row 29) |
 | flexonafft-7min-tmo | + timeouts on python -c / unittest | - | 0.15 (row 30) |
 | flexonafft-7min-calls36 | 36 tool calls | - | 0.17 (row 31) |
+| flexonafft-7min-think2k | thinking 4096 -> 2048 | - | 0.15 (row 32) |
 
 ## 2. What we learned about the score itself
 

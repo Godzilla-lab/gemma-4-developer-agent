@@ -41,7 +41,8 @@ Leaderboard watch: 2026-09-24 top 0.12 (analyzer+coder notebook). 2026-09-29 top
 | 29 | 2026-10-29 | submission.zip (flexonafft-7min) | a5beed48a1bd | (this commit) | flexonafft-022 with the time cap 8 -> 7 min (eval_config + the one prompt line) so the full run fits 12 h. User said submit. Ref 57764627 | **0.17** (scored 2026-10-30). Ties our best; first public-base bundle that finished inside 12 h. |
 | 30 | 2026-10-31 | submission.zip (flexonafft-7min-tmo) | 1a0d85689355 | (this commit) | flexonafft-7min + `timeout 20 ... </dev/null` on the python -c repro/check and `timeout 150` on unittest (targets hung commands). No dev run (user: test versions directly on Kaggle). Ref 57828767 | **0.15** (scored 2026-11-01). Below the 0.17 base; within noise. |
 | 31 | 2026-11-01 | submission.zip (flexonafft-7min-calls36) | 50274a2bde43 | (this commit) | flexonafft-7min with max_tool_calls 28 -> 36 (eval_config + prompt line). Ref 57871004 | **0.17** (scored 2026-11-02). Ties base; no gain from extra calls. |
-| 32 | 2026-11-02 | submission.zip (flexonafft-7min-think2k) | 3b27bb130a57 | (this commit) | flexonafft-7min with thinking_budget 4096 -> 2048. Ref 57921467 | pending |
+| 32 | 2026-11-02 | submission.zip (flexonafft-7min-think2k) | 3b27bb130a57 | (this commit) | flexonafft-7min with thinking_budget 4096 -> 2048. Ref 57921467 | **0.15** (scored 2026-11-04). Below base. |
+| 33 | 2026-11-04 | submission.zip (flexonafft-7min-temp03) | 113381029423 | (this commit) | flexonafft-7min with temperature 0.2 -> 0.3. Ref 57973570 | pending |
 
 ## 2026-09-30 strategy change (research/08_competitor_intel.md)
 Every public score of 0.12-0.15 is one byte-identical bundle (romanrozen / kozykappa): coder with 6 tools + read-only
