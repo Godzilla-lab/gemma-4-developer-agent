@@ -43,7 +43,7 @@ Leaderboard watch: 2026-09-24 top 0.12 (analyzer+coder notebook). 2026-09-29 top
 | 31 | 2026-11-01 | submission.zip (flexonafft-7min-calls36) | 50274a2bde43 | (this commit) | flexonafft-7min with max_tool_calls 28 -> 36 (eval_config + prompt line). Ref 57871004 | **0.17** (scored 2026-11-02). Ties base; no gain from extra calls. |
 | 32 | 2026-11-02 | submission.zip (flexonafft-7min-think2k) | 3b27bb130a57 | (this commit) | flexonafft-7min with thinking_budget 4096 -> 2048. Ref 57921467 | **0.15** (scored 2026-11-04). Below base. |
 | 33 | 2026-11-04 | submission.zip (flexonafft-7min-temp03) | 113381029423 | (this commit) | flexonafft-7min with temperature 0.2 -> 0.3. Ref 57973570 | **0.15** (scored 2026-11-05). Below base. |
-| 34 | 2026-11-05 | submission.zip (flexonafft-7min-par) | f21c9887e070 | (this commit) | flexonafft-7min + parallel-implementations rule from the public 0.24 prompt. Ref 58007441 | pending |
+| 34 | 2026-11-05 | submission.zip (flexonafft-7min-par) | f21c9887e070 | (this commit) | flexonafft-7min + parallel-implementations rule from the public 0.24 prompt. Ref 58007441 | **0.13** (scored 2026-11-05). Below base. |
 
 ## 2026-09-30 strategy change (research/08_competitor_intel.md)
 Every public score of 0.12-0.15 is one byte-identical bundle (romanrozen / kozykappa): coder with 6 tools + read-only
