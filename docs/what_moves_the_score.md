@@ -86,3 +86,34 @@ Same model, so the gap is time + structure (and some luck).
   (targets the 3 hung tasks) as the next one-change test.
 - If it does not: it is still the stronger base on average (public evidence); the next test is
   its time/call limits with our prompt, to separate "limits" from "prompt".
+
+## 8. Re-analysis 2026-11-07: why we were going round in circles
+
+**The loop.** Since 2026-10-19 we submitted 16 changed bundles. All scored 0.10-0.17 and none
+beat 0.17. Each round: tweak one line, submit, get a number inside the noise band (+-0.045),
+read it as signal, tweak again. A one-line prompt change moves a task or two out of ~120; one
+Kaggle draw cannot see that. We were measuring noise.
+
+**What we got wrong.** We cut the time cap from 8 to 7 min after one 8-min error and then tested
+every idea on the 7-min base. The public 0.24 notebook (honghanhhh, v8, run 2026-11-04) says
+plainly: its v5 lowered the limits and scored 0.13; v6 kept 8 min / 28 calls / 240 s and scored
+0.24. Our six 7-min variants scored 0.13-0.17. The cap was costing us, not the prompt.
+
+**What the leaderboard says.** Top 20 (2026-11-07): one 0.29, eleven at exactly 0.24, eight at
+0.22. Eleven identical 0.24s = the same public bundle submitted unchanged; scoring of an
+identical zip is (almost) deterministic (our own resubmits matched 4 of 5 times).
+
+**The 0.24 bundle** = our flexonafft-022 (8 min, 28 calls, 240 s, thinking 4096) plus exactly
+the rules we tested one by one: test-file list adds pytest.ini/conftest.py, scratch files in /tmp,
+parallel implementations, `git status --short && git diff` with cleanup. Stored as
+`submission_public024/` (sha 205a677fdcbd, byte-identical rebuild of the notebook's zip recipe).
+
+**Risk.** Our one 8-min run (flexonafft-022) errored, probably on the 12 h limit. Eleven other
+teams finished the same 8-min config, so the overrun is not systematic; it is a chance event.
+
+**Plan.**
+1. Submit `submission_public024` unchanged (expected ~0.24 if it finishes). If it scores, it
+   becomes final selection #1, with 0.17 rules as #2.
+2. Only after that, changes big enough to be seen (5+ tasks), on the 0.24 base, never shortening
+   the 8-min cap. The 0.29 team shows there is room above 0.24.
+3. Stop single-line prompt tweaks: they are below what one draw can measure.
