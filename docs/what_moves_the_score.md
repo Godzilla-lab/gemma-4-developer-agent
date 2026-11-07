@@ -24,6 +24,7 @@ research/12_public_018_022.md.
 | flexonafft-7min-temp03 | temperature 0.2 -> 0.3 | - | 0.15 (row 33) |
 | flexonafft-7min-par | + parallel-implementations rule | - | 0.13 (row 34) |
 | flexonafft-7min-tmp | + scratch files in /tmp rule | - | 0.13 (row 35) |
+| flexonafft-7min-status | + git status check, delete stray files | - | 0.13 (row 36) |
 
 ## 2. What we learned about the score itself
 
