@@ -25,6 +25,7 @@ research/12_public_018_022.md.
 | flexonafft-7min-par | + parallel-implementations rule | - | 0.13 (row 34) |
 | flexonafft-7min-tmp | + scratch files in /tmp rule | - | 0.13 (row 35) |
 | flexonafft-7min-status | + git status check, delete stray files | - | 0.13 (row 36) |
+| public024 | exact public 0.24 bundle, 8 min, unchanged | - | **0.15** (row 37) |
 
 ## 2. What we learned about the score itself
 
@@ -117,3 +118,12 @@ teams finished the same 8-min config, so the overrun is not systematic; it is a 
 2. Only after that, changes big enough to be seen (5+ tasks), on the 0.24 base, never shortening
    the 8-min cap. The 0.29 team shows there is room above 0.24.
 3. Stop single-line prompt tweaks: they are below what one draw can measure.
+
+## 9. Result 2026-11-08: the exact 0.24 bundle scored 0.15 for us
+
+The byte-identical public 0.24 zip (sha 205a677fdcbd) finished in time (no 12 h error) but
+scored 0.15. Its author got 0.24 and eleven teams show 0.24. So scoring is deterministic per
+*submission*, but a new submission (ours) is a new draw of the agent run, and that draw spread
+is wider than we thought: 0.15 to 0.24 for the same zip. Consequence: our 0.17 is not clearly
+worse than the 0.24 config; every bundle we have sits in the same 0.10-0.24 band, and the
+leaderboard ranks are largely luck of the draw unless a change is large.
