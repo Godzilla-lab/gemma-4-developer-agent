@@ -135,3 +135,13 @@ top15-cs-clean exceeded Kaggle's 12 h runtime and got no score. agent_runner kee
 | 2026-10-24 06:05 | gemma-ab-rules-s2 | rules c5583e56cb48 (rerun) | rich 48 + requests 13 | **15/61** (run 1: 16/61; the two runs disagree on 3 tasks). Mean 300 s, 35 at cap. Baseline mean 15.5. tmo vs run 2: fixed 3 broke 1 (p=0.62). 3runs vs run 2: fixed 3 broke 0 (p=0.25). |
 | not run | gemma-ab-tmo3runs-s1 | tmo-3runs 106b3bb51dfe (both changes) | rich 48 + requests 13 | weekly GPU quota used up on 2026-10-24 12:05; retry after the next reset |
 Baseline: kaggle_out/rich-rules (rules, 16/61). Next: gemma-ab-rules-s2 (rules rerun) once a session frees up.
+
+## Queue from 2026-11-09 (submitted one after another, next one as soon as the previous scores)
+Each bundle builds on the one before it (gsample builds on safe, so it keeps the 8-min cap).
+
+| Order | Bundle dir | sha256 (12) | Change | Targets |
+|---|---|---|---|---|
+| 1 | submission_public024_tail | 4337e63512c4 | public024 + test output piped through `2>&1 \| tail -n 40` | wrong fix in the right file (test summary cut by the 5k limit) |
+| 2 | submission_public024_safe | 1bcac3691b29 | tail + graph tools removed, warning about files reset before grading, "only the last submit_patch is graded" | wasted calls, lost edits |
+| 3 | submission_public024_9min | 6bb0e3f7fe04 | safe + 9-min cap (risk: 12 h limit) | the 40/61 time-capped tasks |
+| 4 | submission_public024_gsample | eaa46e986ad8 | safe (8 min) + temperature 1.0, top_k 64 (Gemma model card) | general quality, untested cleanly |
