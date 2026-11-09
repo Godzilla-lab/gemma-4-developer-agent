@@ -147,3 +147,8 @@ Each bundle builds on the one before it (gsample builds on safe, so it keeps the
 | ~~4~~ | submission_public024_gsample | eaa46e986ad8 | safe (8 min) + temperature 1.0, top_k 64 | dropped 2026-11-09: settings tweaks never moved the score |
 | 4 | submission_public024_vis | da7a733e9f0f | safe (8 min) + every command kept under the 5k cut: searches `\| head -n 30`, python -c repro `timeout 20 ... \| tail -n 30`, final check `git diff --stat && git diff \| head -n 150` | same mechanism as tail (0.20), widened |
 | 5 | submission_public024_edit1 | 4831dc5f7889 | vis + heredoc Python replace right after the FIRST failed edit_file (was after two) | edit_file retry loops (forum 756607: ~28% old_string failures) |
+
+### Queue revised 2026-11-09 (checked against all 38 past tries)
+- edit1 DROPPED: the edit-failure fallback was already tried twice (row 4: 0.05, row 24: 0.13) and the forum team (756607) also scored lower with their edit fix.
+- safe alone and 9min-on-safe DROPPED as separate slots: vis already contains tail + safe, so testing them apart wastes slots.
+- New order: 1 vis (da7a733e9f0f), 2 vis9 = vis + 9-min cap (see sha in routine), 3 second run of whichever of tail/vis/vis9 is best.
