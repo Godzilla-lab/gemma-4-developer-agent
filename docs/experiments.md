@@ -47,7 +47,7 @@ Leaderboard watch: 2026-09-24 top 0.12 (analyzer+coder notebook). 2026-09-29 top
 | 35 | 2026-11-06 | submission.zip (flexonafft-7min-tmp) | c720f1795c16 | (this commit) | flexonafft-7min + scratch-files-in-/tmp rule. Ref 58038976 | **0.13** (scored 2026-11-06). Below base. |
 | 36 | 2026-11-07 | submission.zip (flexonafft-7min-status) | c429eb67a7d9 | (this commit) | flexonafft-7min + git status --short check and delete stray untracked files before submit. Ref 58072814 | **0.13** (scored 2026-11-07). Below base. |
 | 37 | 2026-11-08 | submission.zip (public024) | 205a677fdcbd | 70b3498 | Exact public 0.24 bundle (honghanhhh v8): flexonafft 8 min + pytest.ini/conftest, /tmp, parallel impls, git status rules. Ref 58108394 | **0.15** (same zip scored 0.24 for its author: draw noise) |
-| 38 | 2026-11-09 | submission.zip (public024-tail) | 4337e63512c4 | (this commit) | public024 + test runs piped through `2>&1 \| tail -n 40` (harness keeps only the FIRST 5,000 chars, so the pytest summary/traceback end is cut off). Targets wrong-fix-in-right-file (24/61 dev failures). | staged |
+| 38 | 2026-11-09 | submission.zip (public024-tail) | 4337e63512c4 | (this commit) | public024 + test runs piped through `2>&1 \| tail -n 40` (harness keeps only the FIRST 5,000 chars, so the pytest summary/traceback end is cut off). Targets wrong-fix-in-right-file (24/61 dev failures). Submitted 2026-11-09 00:05 UTC, ref 58144612 | pending |
 
 ## 2026-09-30 strategy change (research/08_competitor_intel.md)
 Every public score of 0.12-0.15 is one byte-identical bundle (romanrozen / kozykappa): coder with 6 tools + read-only
