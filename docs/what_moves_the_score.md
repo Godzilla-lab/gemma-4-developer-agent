@@ -27,6 +27,7 @@ research/12_public_018_022.md.
 | flexonafft-7min-status | + git status check, delete stray files | - | 0.13 (row 36) |
 | public024 | exact public 0.24 bundle, 8 min, unchanged | - | **0.15** (row 37) |
 | public024-tail | + test output piped through `tail -n 40` (5k output cut) | - | **0.20** (row 38), new best |
+| public024-vis | tail + safe fixes + every command under the 5k cut | - | **0.20** (row 39), ties best |
 
 ## 2. What we learned about the score itself
 
