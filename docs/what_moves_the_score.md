@@ -129,3 +129,36 @@ scored 0.15. Its author got 0.24 and eleven teams show 0.24. So scoring is deter
 is wider than we thought: 0.15 to 0.24 for the same zip. Consequence: our 0.17 is not clearly
 worse than the 0.24 config; every bundle we have sits in the same 0.10-0.24 band, and the
 leaderboard ranks are largely luck of the draw unless a change is large.
+
+## 10. The first real gain: what the agent can SEE (2026-11-08 to 11-11)
+
+| Bundle | Change | Kaggle |
+|---|---|---|
+| public024 | public 0.24 bundle, unchanged, 8 min | 0.15 |
+| public024-tail | + test runs end in `2>&1 \| tail -n 40` | **0.20** |
+| public024-vis | tail + safe fixes + every command under the 5k cut | **0.20** |
+| public024-vis9 | vis + 9-min cap | pending (ref 58218304) |
+
+**Why tail worked.** The harness keeps only the FIRST 5,000 characters of each command's output.
+pytest prints the answer (failing assert, error line, "N failed, M passed") at the END, so on a
+failing run the agent saw the start of the traceback and never the result. It then guessed: left a
+wrong fix or re-ran things. `| tail -n 40` keeps the end. Piping also makes the exit code 0, so the
+harness stops sending failed output twice, which saves context. This hits the biggest failure group
+(wrong fix in the right file, 24/61 dev failures). It is a fix to the agent's information, not wording.
+
+**What vis added on top of tail** (scored the same 0.20):
+1. Removed the 3 code-graph tools from agent.yaml (prompt already banned them).
+2. Warning that the grader resets edits to pyproject.toml / setup.cfg / tox.ini / test dirs.
+3. "Only the LAST submit_patch is graded; submit again after any later edit."
+4. Rule: every output is cut at 5,000 chars; searches end `| head -n 30`, errors `2>&1 | tail -n 40`.
+5. Repro run: `timeout 20 python -c '...' 2>&1 | tail -n 30`.
+6. Final check: `git status --short && git diff --stat && git diff | head -n 150`.
+
+**Why vis did not add more.** Test output was the one place the cut regularly hid the answer.
+Searches and diffs are usually short already, and few tasks touch reset files or edit after
+submitting, so these change about 0-1 tasks: invisible in one score. Not harmful either.
+Two 0.20s in a row (both above every earlier bundle, all <= 0.17) make the tail gain look real.
+
+**Rule learned.** Changes to what the agent can see (tool output, harness behaviour) move the score;
+prompt wording, temperature, thinking budget, call limits and edit fallbacks never did (38 tries).
+Next lever being tested: time per task (vis9, 9 min), risk = 12 h run limit.
