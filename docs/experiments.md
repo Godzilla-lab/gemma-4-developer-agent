@@ -49,6 +49,7 @@ Leaderboard watch: 2026-09-24 top 0.12 (analyzer+coder notebook). 2026-09-29 top
 | 37 | 2026-11-08 | submission.zip (public024) | 205a677fdcbd | 70b3498 | Exact public 0.24 bundle (honghanhhh v8): flexonafft 8 min + pytest.ini/conftest, /tmp, parallel impls, git status rules. Ref 58108394 | **0.15** (same zip scored 0.24 for its author: draw noise) |
 | 38 | 2026-11-09 | submission.zip (public024-tail) | 4337e63512c4 | (this commit) | public024 + test runs piped through `2>&1 \| tail -n 40` (harness keeps only the FIRST 5,000 chars, so the pytest summary/traceback end is cut off). Targets wrong-fix-in-right-file (24/61 dev failures). Submitted 2026-11-09 00:05 UTC, ref 58144612 | **0.20** (scored 2026-11-09). New best: +0.05 over the same bundle without tail (0.15). |
 | 39 | 2026-11-10 | submission.zip (public024-vis) | da7a733e9f0f | cc17f5b | tail + safe fixes (graph tools removed, reset-file warning, last submit_patch counts) + every command kept under the 5k cut (head -n 30 searches, tail on repro, git diff --stat + head). Submitted 00:05 UTC, ref 58178841 | **0.20** (scored 2026-11-10). Ties tail: the tail family now 0.20 / 0.20, both above every earlier bundle. |
+| 40 | 2026-11-11 | submission.zip (public024-vis9) | 86825ade1fb5 | cc17f5b | vis + 9-min cap (eval_config + prompt line). Risk: 12 h limit. Submitted 00:05 UTC, ref 58218304 | pending |
 
 ## 2026-09-30 strategy change (research/08_competitor_intel.md)
 Every public score of 0.12-0.15 is one byte-identical bundle (romanrozen / kozykappa): coder with 6 tools + read-only
