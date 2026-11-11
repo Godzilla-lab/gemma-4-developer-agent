@@ -1,0 +1,124 @@
+# Playbook: everything we tried, what it taught us, what to test next (2026-11-11)
+
+Read this before building ANY new submission. It replaces guessing with the record of 40 Kaggle
+submissions (docs/experiments.md), the harness source reading (research/05_official_harness.md)
+and the dev-log failure analysis (docs/research_2026-10-23_where_rules_loses.md).
+
+---
+
+## 1. Facts about the score (do not re-learn these)
+
+| Fact | Evidence |
+|---|---|
+| Public LB = ~58 hidden tasks, 1 task = 0.017. Private LB = the other ~58. | forum 756438, D744258 |
+| The same zip resubmitted by US returns the same score. A confirm-resubmit tells nothing. | 5 of 5 pairs: 0.12/0.12, 0.13/0.13, 0.13/0.13, 0.17/0.17, (0.08/0.10 rerun) |
+| The same CONTENT gets a different draw for a different team / any byte change. Spread is wide. | public 0.24 bundle: 0.24 for 11 teams, 0.15 for us. Forum: one bundle .20 .18 .17 .17 .17 .13 |
+| The leaderboard shows each team's BEST score, so public numbers are best-of-N. | Kaggle rule |
+| Our 61-task dev runs do not predict Kaggle. | best dev (18/61) got the worst Kaggle (0.10) |
+| The whole run must finish in 12 h. 8 min per task fits; 9 min does not. | vis9 error; flexonafft 8 min errored once, fit 3 times |
+| A task that crashes (context overflow, KeyError in prompt braces) scores 0 even with a patch. | harness agent_runner.py:799 |
+| Only the LAST submit_patch counts; with no submit the working-tree diff is graded. | execution.py:81-94, agent_runner.py:758-795 |
+| Each command's output is cut to the FIRST 5,000 chars; failed commands send it twice. | execution.py:49-62 |
+| Grading runs the hidden tests AND every existing test in the touched test files (median 51 P2P tests). | verification.py, SWE-bench stats |
+| Hidden tests always extend an EXISTING test file (45/45 dev failures). | where_rules_loses.md |
+
+## 2. Catalog of everything tried, by outcome
+
+### WORKED (keep in every future bundle)
+| Change | Score | Why it worked |
+|---|---|---|
+| 8 min / 28 calls / 240 s / thinking on (public flexonafft base) | base | more time per task; time is the binding constraint (40/61 dev tasks hit the cap) |
+| Test runs end with `2>&1 \| tail -n 40` | 0.15 -> **0.20** | agent can now SEE the test result (it was cut by the 5k limit) |
+| Same + every command under the 5k cut (vis) | **0.20** | holds the gain; extras too rare to show |
+| Thinking on (vs off) | 0.09 -> 0.12-0.13 | model reasons before acting |
+| Dropping the analyzer sub-agent | 0.13 = 0.13 | same score, simpler, fewer no-edit timeouts |
+
+### NO EFFECT (inside noise; do not spend a slot on these again)
+| Change | Scores |
+|---|---|
+| Prompt rule wording: "edit by call 12", edit/verify loop, budget wording | 0.13, 0.12, 0.13 |
+| One-line rules: parallel impls, /tmp scratch, git status cleanup (tested alone at 7 min) | 0.13, 0.13, 0.13 |
+| Thinking budget 512 / 1024 / 2048 / 4096 | 0.13 / 0.12 / 0.10, 0.15 / base |
+| Temperature 0.2 -> 0.3 | 0.15 |
+| Tool calls 28 -> 36 | 0.17 (= base) |
+| timeout on repro/test commands | 0.13, 0.15 |
+| "max 3 experiment scripts before the first edit" | 0.12, 0.10 |
+| Harness-fact fixes alone (graph tools out, reset-file warning, last-submit rule) | inside vis 0.20, no extra gain |
+
+### HURT (never again)
+| Change | Score | Why |
+|---|---|---|
+| Cutting time per task (8 -> 7 min, 6 min, 4-5 min caps) | 0.13-0.17 vs 0.20-0.24 | fewer steps on the binding constraint |
+| Stacking several prompt fixes at once on a working base | 0.05 (from 0.10) | each rule costs attention/tokens |
+| JSON-escape advice sentence | 0.06 | confused edits |
+| Edit-failure fallback rules (python str.replace after failures) | 0.05, 0.13; forum team also lower | invites rewriting, wrong edits |
+| Temperature 1.0 (with other changes) | 0.06 | sloppy tool calls |
+
+### CRASHED (no score)
+| Change | Error | Lesson |
+|---|---|---|
+| No time cap at all | > 12 h | always cap |
+| code_search skill on analyzer | 0.00 / > 12 h | skills and sub-agent tools blow time and context |
+| 12B model at 6 min | > 12 h | a faster model does not shorten a capped run |
+| 9 min per task | > 12 h | 8 min is the ceiling |
+| Overall compute (35 calls / 45 turns, early) | compute exceeded | keep the 28-call / 80-turn limits |
+
+## 3. The mistakes in OUR process (the "loop")
+
+1. **Rewording the prompt.** 16+ bundles; none moved the score. The model already gets the advice.
+2. **Reading one score as signal.** A +-0.04 swing is a single draw; we chased it for three weeks.
+3. **Cutting time to be safe.** Every shorter cap scored lower. Time is the scarcest resource.
+4. **Stacking many changes.** When it drops, we cannot tell which change did it.
+5. **Trusting dev runs** (61 tasks, noisy, different from the hidden set).
+6. **Resubmitting an identical zip to "confirm".** It returns the same number for us.
+7. **Ignoring the 12 h limit** (uncapped, skills, 12B, 9 min): a crash is a lost day.
+
+## 4. How the agent actually spends a task (the model to reason from)
+
+- **Budget:** 8 minutes, 28 tool calls. The 31B model decodes about 35-39 tokens/s, and about 90% of
+  output is thinking. A turn with 1,000 tokens of thinking costs ~25 s; a turn that runs to the
+  8,192-token output cap costs ~3.5 minutes (almost half the task).
+- **Where tasks fail (61 dev tasks, rules bundle):**
+
+| Bucket | Tasks | What happens |
+|---|---|---|
+| Right file, wrong fix | 24 | patch too narrow (median 6 lines vs gold 15.5); 16/24 changed a different function than gold; 6 missed a second file; failures are AssertionErrors (behaviour wrong) |
+| Opened right file, never edited | 15 | read the gold file in calls 1-3, then looped on scripts until time ran out |
+| Never found the right file | 6 | localisation miss |
+| Hung command | 3 | repro waited on stdin / infinite loop |
+
+- **What the grader checks that the agent does not:** the hidden tests are added to an EXISTING test
+  file, and every existing test in that file must still pass. The agent today runs one test with
+  `-k keyword -x`, so it never sees whether it broke the other ~50 tests the grader will run.
+- **What the agent cannot see:** the end of long output (fixed by tail), whether edit_file applied
+  the edit exactly (it silently falls back to whitespace-flexible/regex matching and re-indents,
+  reported only in the `strategy` field), and how the existing tests call the API.
+
+The one lever that worked (tail) was **giving the agent information it was missing**. The next
+variants follow the same rule: show the agent what the grader will check.
+
+## 5. Checklist before building a new variant
+
+- [ ] Is it in section 2 (tried) already? If yes, stop.
+- [ ] Does it give the agent information it lacks, or remove wasted time? (Not: advice, wording, a setting.)
+- [ ] Which failure bucket in section 4 does it target, and roughly how many tasks?
+- [ ] Does it keep 8 min / 28 calls / 240 s and stay inside 12 h?
+- [ ] Exactly one change on top of the current best base (vis).
+- [ ] Expected effect >= 3 tasks (0.05), otherwise one draw cannot see it.
+
+## 6. Next variants (all new, all on the vis base, one change each)
+
+| # | Name | Change | Targets | Why it is not a repeat |
+|---|---|---|---|---|
+| 1 | **p2p** | Verify by running the WHOLE existing test file the grader will use (`pytest tests/test_x.py -q 2>&1 \| tail -n 40`), not just `-k keyword -x`; one sentence says why | right file, wrong fix (24): shows the agent the existing tests its fix breaks or misses, the same ones the grader runs | new information channel, same class as tail; earlier tries changed *advice*, never *what the test run shows* |
+| 2 | **editcheck** | After each edit_file whose result `strategy` is not `exact`, run `python -m py_compile FILE && git diff FILE \| head -n 60` and fix | right file, wrong fix: silent re-indented / mangled edits | the failed edit rules were about *retrying failed* edits; this is about *seeing* edits that "succeeded" wrongly |
+| 3 | testread (later) | Before editing, read the existing tests for the target function (hidden tests extend that file) | wrong fix + no-edit | weaker evidence (opened-rate 56% passes vs 47% failures); only if 1 works |
+
+After 1 and 2 score: combine the ones that held 0.20+ into one bundle and pick the final two from
+the bundles with the best average, never from a single high draw.
+
+### Built 2026-11-11
+| Bundle dir | sha256 (12) | Queue |
+|---|---|---|
+| submission_public024_p2p | 3b731b5e9203 | 1st (2026-11-12) |
+| submission_public024_editcheck | 4b493244a796 | 2nd |
