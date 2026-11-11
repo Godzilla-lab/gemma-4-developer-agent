@@ -137,7 +137,7 @@ leaderboard ranks are largely luck of the draw unless a change is large.
 | public024 | public 0.24 bundle, unchanged, 8 min | 0.15 |
 | public024-tail | + test runs end in `2>&1 \| tail -n 40` | **0.20** |
 | public024-vis | tail + safe fixes + every command under the 5k cut | **0.20** |
-| public024-vis9 | vis + 9-min cap | pending (ref 58218304) |
+| public024-vis9 | vis + 9-min cap | **error: over the 12 h limit** |
 
 **Why tail worked.** The harness keeps only the FIRST 5,000 characters of each command's output.
 pytest prints the answer (failing assert, error line, "N failed, M passed") at the END, so on a
@@ -161,4 +161,4 @@ Two 0.20s in a row (both above every earlier bundle, all <= 0.17) make the tail 
 
 **Rule learned.** Changes to what the agent can see (tool output, harness behaviour) move the score;
 prompt wording, temperature, thinking budget, call limits and edit fallbacks never did (38 tries).
-Next lever being tested: time per task (vis9, 9 min), risk = 12 h run limit.
+Time per task: vis9 (9 min) ran over the 12 h limit and got no score. 8 min is the ceiling; more time per task is not available.
