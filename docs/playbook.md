@@ -53,6 +53,7 @@ and the dev-log failure analysis (docs/research_2026-10-23_where_rules_loses.md)
 | JSON-escape advice sentence | 0.06 | confused edits |
 | Edit-failure fallback rules (python str.replace after failures) | 0.05, 0.13; forum team also lower | invites rewriting, wrong edits |
 | Temperature 1.0 (with other changes) | 0.06 | sloppy tool calls |
+| Run the WHOLE test file to verify (p2p, no -k/-x) | 0.13 vs 0.20 | each run can take up to 150 s of the 480 s budget, and the output shows unrelated pre-existing failures the agent then tries to fix. Lesson: extra information must be cheap AND relevant; noisy or slow information costs more than it gives |
 
 ### CRASHED (no score)
 | Change | Error | Lesson |
@@ -110,7 +111,7 @@ variants follow the same rule: show the agent what the grader will check.
 
 | # | Name | Change | Targets | Why it is not a repeat |
 |---|---|---|---|---|
-| 1 | **p2p** | Verify by running the WHOLE existing test file the grader will use (`pytest tests/test_x.py -q 2>&1 \| tail -n 40`), not just `-k keyword -x`; one sentence says why | right file, wrong fix (24): shows the agent the existing tests its fix breaks or misses, the same ones the grader runs | new information channel, same class as tail; earlier tries changed *advice*, never *what the test run shows* |
+| 1 | ~~**p2p**~~ (0.13, HURT) | Verify by running the WHOLE existing test file the grader will use (`pytest tests/test_x.py -q 2>&1 \| tail -n 40`), not just `-k keyword -x`; one sentence says why | right file, wrong fix (24): shows the agent the existing tests its fix breaks or misses, the same ones the grader runs | new information channel, same class as tail; earlier tries changed *advice*, never *what the test run shows* |
 | 2 | **editcheck** | After each edit_file whose result `strategy` is not `exact`, run `python -m py_compile FILE && git diff FILE \| head -n 60` and fix | right file, wrong fix: silent re-indented / mangled edits | the failed edit rules were about *retrying failed* edits; this is about *seeing* edits that "succeeded" wrongly |
 | 3 | testread (later) | Before editing, read the existing tests for the target function (hidden tests extend that file) | wrong fix + no-edit | weaker evidence (opened-rate 56% passes vs 47% failures); only if 1 works |
 
