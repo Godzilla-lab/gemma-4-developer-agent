@@ -211,3 +211,19 @@ of tokens. vLLM speed is fixed by the host (758972). That is why wording never h
 Note on cap4k: thinking 2048 alone scored 0.15 vs 0.17 at 7 min (inside noise). The new part is the
 hard output cap. Risk: a large single edit/write_file over 4,096 tokens gets truncated; the harness
 then nudges the model to split the edit.
+
+## 10. Hint from the #1 team and the earlyedit variant (2026-11-13)
+
+Yurnero (samson8, Competitions Grandmaster, 0.29 set 2026-10-29) posted three comments in this
+competition. The only technical one (2026-10-22, thread 751596): "Have you tried measuring how much time
+your model spend on locating vs actually editing?" The team they asked answered: right file by call 2,
+first edit at call 12-13 (10 of 28 calls spent reading), 11 of 41 failures found the file and never
+edited, a third of runs hit the 8-min cap. Same picture as our logs. Inference (not stated by Yurnero):
+their gain came from shortening the reading phase and spending the budget on edit/test rounds.
+
+**earlyedit** (submission_public024_earlyedit, sha 5277204ad373) = vis with the call plan moved:
+locate in calls 1-3, first edit by call 6 (was 12), calls 7-20 test/correct, verify up to 3 rounds
+(was "fix once, rerun once"). Not a repeat of rules-edit12 (0.13): that bundle had no call plan and no
+tail, so extra test rounds were blind; here each round shows the real result.
+
+Queue order from 2026-11-14: testread, cap4k, earlyedit, vis_r2.
