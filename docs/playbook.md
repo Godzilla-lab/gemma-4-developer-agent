@@ -152,3 +152,50 @@ output. Not a repeat: p2p RAN the whole file (slow, noisy); this only READS 30 l
 have (more time per task is capped by 12 h; model change/LoRA needs GPU and the adapter path is
 reported broken, research/08). Then the best use of the last slots is not more variants but keeping
 vis + tail as finals.
+
+## 8. Deep analysis of tail and vis (2026-11-13): what 0.20 really means, and how 0.29 can be beaten
+
+**Names.** tail = the Unix `tail` command (keep the LAST lines of output). vis = "visibility" (same
+idea applied to every command).
+
+**Scores as task counts (58 public tasks):** 0.13 = 8, 0.15 = 9, 0.17 = 10, 0.20 = 12, 0.24 = 14, 0.29 = 17.
+tail and vis each solved 12; the unchanged base solved 9.
+
+**How strong is the evidence that tail helps?** Suggestive, not proven.
+- Draws of the 8-min public base WITHOUT tail: 0.15 (us), 0.17 and 0.17 (another team, forum 758969,
+  same "0.22" notebook). Mean ~0.16 = 9.5 tasks.
+- Draws WITH tail: 0.20 (tail), 0.20 (vis), 0.17 (editcheck). Mean ~0.19 = 11 tasks.
+- Gain ~ +1.5 to +2 tasks. Forum noise studies (758954, 758969): identical runs differ by 1-3 tasks, and a
+  real 2-task gain is ranked the wrong way 11-20% of the time with one run each. Three draws vs three draws
+  all pointing the same way is decent evidence, but the true gain is ~2 tasks, not 3.
+
+**What the leaderboard numbers are.** The public "0.22" and "0.24" notebooks score 0.15-0.17 when other
+people run them (us: 0.15; forum 758969: 0.17, 0.17). So 0.22/0.24 are the best of several draws of a
+~0.16-0.17 agent. The leaderboard shows each team's maximum.
+
+**Odds of a high draw by chance** (binomial, 58 tasks; real spread is somewhat narrower, so these are upper
+estimates):
+
+| True level | P(one draw >= 0.24) | P(one draw >= 0.29) | P(>= 0.29 at least once in 19 draws) |
+|---|---|---|---|
+| 0.17 | 10% | 1.4% | 24% |
+| 0.19 (tail family) | 20% | 3.8% | 52% |
+| 0.21 | 33% | 8.5% | 82% |
+| 0.23 | 47% | 16% | 96% |
+
+So the 0.29 at #1 (one team, set 2026-10-29, never repeated) is most likely a top draw of a ~0.19-0.21
+agent, or a modestly better agent. It does not require a 0.29-level agent.
+
+**Why the ceiling is low for everyone.** Without a time cap the same model solves 36-50% of public tasks
+(forum 758218: 47/129; 756400: 34/68 valid). With the scorer's speed and the 12 h limit it gets 8 minutes
+= roughly 17,000 output tokens per task, and most tasks hit the cap. The model is good enough; it runs out
+of tokens. vLLM speed is fixed by the host (758972). That is why wording never helped and why only
+"waste fewer steps / see the answer sooner" changes (tail) moved anything.
+
+**Two ways to beat 0.29.**
+1. Raise the true level. Every +0.02 roughly doubles the chance of a 0.29 draw. Only changes that save
+   tokens or give missing information qualify (testread queued; next candidate: a hard cap on runaway
+   turns via max_output_tokens, since one 8,192-token turn burns ~3.5 of the 8 minutes).
+2. Take more draws of the best config. Any byte change gives a fresh draw; the public board keeps the
+   max. This raises the public rank only. The private score of each submission is already fixed by its own
+   run, so final picks should be the bundles with the best expected level (tail family), not the luckiest.
