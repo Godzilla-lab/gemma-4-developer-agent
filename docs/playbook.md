@@ -124,3 +124,31 @@ the bundles with the best average, never from a single high draw.
 |---|---|---|
 | submission_public024_p2p | 3b731b5e9203 | 1st (2026-11-12) |
 | submission_public024_editcheck | 4b493244a796 | 2nd |
+
+## 7. Round-2 analysis (2026-11-13, after tail/vis/vis9/p2p/editcheck)
+
+| Bundle | What it showed the agent | Cost per use | Score |
+|---|---|---|---|
+| tail | the END of test output (result + failing assert) | ~0 s, 0 calls | **0.20** |
+| vis | the end/first part of every other command | ~0 | 0.20 (no extra) |
+| p2p | every existing test in the file | up to 150 s + unrelated failures | 0.13 |
+| editcheck | whether a loose edit compiled | +1 call, only on rare loose matches | 0.17 |
+| vis9 | more time | blew the 12 h limit | error |
+
+**Rule from this round:** the information that helps is (1) about the task itself, (2) almost free in
+time and calls, (3) not noisy. tail met all three. p2p failed (2) and (3). editcheck was cheap but
+targets a rare event, so it cannot move 3 tasks.
+
+**Final selections:** vis + tail (both 0.20, both inside 12 h). Ticked by the user on Kaggle.
+
+**Next variant: testread** (sha 68e133eb7aef, vis + one cheap step). Before editing, one call:
+`git grep -n NAME -- tests/ test/ testing/ | head -n 15`, then ~30 lines around one hit. It shows how
+the existing tests call the function the agent is about to change. The hidden tests are added to that
+file in the same style (45/45 dev failures), and the biggest failure group is wrong behaviour in the
+right file (24/61: wrong names, arguments, return or error types). Cost: 1 call, a few seconds, short
+output. Not a repeat: p2p RAN the whole file (slow, noisy); this only READS 30 lines.
+
+**After testread, honest outlook:** if it does not beat 0.20, the remaining levers need things we do not
+have (more time per task is capped by 12 h; model change/LoRA needs GPU and the adapter path is
+reported broken, research/08). Then the best use of the last slots is not more variants but keeping
+vis + tail as finals.
