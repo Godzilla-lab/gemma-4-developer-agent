@@ -139,6 +139,7 @@ leaderboard ranks are largely luck of the draw unless a change is large.
 | public024-vis | tail + safe fixes + every command under the 5k cut | **0.20** |
 | public024-vis9 | vis + 9-min cap | **error: over the 12 h limit** |
 | public024-p2p | vis + run the whole test file (no -k/-x) | **0.13**, hurt |
+| public024-editcheck | vis + py_compile/diff after loose edit_file matches | **0.17**, no gain |
 
 **Why tail worked.** The harness keeps only the FIRST 5,000 characters of each command's output.
 pytest prints the answer (failing assert, error line, "N failed, M passed") at the END, so on a

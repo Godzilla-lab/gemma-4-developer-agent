@@ -44,6 +44,7 @@ and the dev-log failure analysis (docs/research_2026-10-23_where_rules_loses.md)
 | timeout on repro/test commands | 0.13, 0.15 |
 | "max 3 experiment scripts before the first edit" | 0.12, 0.10 |
 | Harness-fact fixes alone (graph tools out, reset-file warning, last-submit rule) | inside vis 0.20, no extra gain |
+| Check loosely-matched edit_file results with py_compile + diff (editcheck) | 0.17 vs 0.20 |
 
 ### HURT (never again)
 | Change | Score | Why |
@@ -112,7 +113,7 @@ variants follow the same rule: show the agent what the grader will check.
 | # | Name | Change | Targets | Why it is not a repeat |
 |---|---|---|---|---|
 | 1 | ~~**p2p**~~ (0.13, HURT) | Verify by running the WHOLE existing test file the grader will use (`pytest tests/test_x.py -q 2>&1 \| tail -n 40`), not just `-k keyword -x`; one sentence says why | right file, wrong fix (24): shows the agent the existing tests its fix breaks or misses, the same ones the grader runs | new information channel, same class as tail; earlier tries changed *advice*, never *what the test run shows* |
-| 2 | **editcheck** | After each edit_file whose result `strategy` is not `exact`, run `python -m py_compile FILE && git diff FILE \| head -n 60` and fix | right file, wrong fix: silent re-indented / mangled edits | the failed edit rules were about *retrying failed* edits; this is about *seeing* edits that "succeeded" wrongly |
+| 2 | ~~**editcheck**~~ (0.17, no gain) | After each edit_file whose result `strategy` is not `exact`, run `python -m py_compile FILE && git diff FILE \| head -n 60` and fix | right file, wrong fix: silent re-indented / mangled edits | the failed edit rules were about *retrying failed* edits; this is about *seeing* edits that "succeeded" wrongly |
 | 3 | testread (later) | Before editing, read the existing tests for the target function (hidden tests extend that file) | wrong fix + no-edit | weaker evidence (opened-rate 56% passes vs 47% failures); only if 1 works |
 
 After 1 and 2 score: combine the ones that held 0.20+ into one bundle and pick the final two from
