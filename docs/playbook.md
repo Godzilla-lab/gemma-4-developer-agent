@@ -227,3 +227,59 @@ locate in calls 1-3, first edit by call 6 (was 12), calls 7-20 test/correct, ver
 tail, so extra test rounds were blind; here each round shows the real result.
 
 Queue order from 2026-11-14: testread, cap4k, earlyedit, vis_r2.
+
+## 11. Whole-forum sweep (2026-11-13, ~340 threads, 175 opened by three readers)
+
+Nobody above 0.20 describes their approach publicly. No public config is verified above 0.20.
+
+**New harness facts that matter to us**
+1. **Compaction wipes tool history.** At 14,336 tokens (interval 5) the scorer summarises the conversation
+   and the summary keeps only text parts: tool calls and tool results are dropped ("Task assigned, but no
+   actions or code changes have been made yet"); the agent then starts over or repeats its last call
+   (747186, 754783, 744794). The model's reasoning text is kept. Not configurable.
+2. **Overflow arithmetic.** vLLM rejects any request where prompt + max_output_tokens > 32,768, and an
+   overflow gives an empty patch even after a good edit (744692: 44 of 44 overflowed sessions empty, 14 after
+   successful edits; ~12% of sessions). With max_output_tokens 8192 the prompt may not pass 24,576; with
+   4096 it has 28,672. Thinking counts against max_output_tokens (755066).
+3. **Undeclared tools.** The task message advertises the three graph tools whether or not agent.yaml
+   declares them; calling an undeclared tool ended the task with an empty patch (745028, Oct 1). Host said a
+   fix was coming (Oct 7); status unconfirmed. vis removed the declarations AND the "never use" line.
+   => All queued bundles were rebuilt with the tools declared and the "never use" line restored (as in tail).
+4. **edit_file argument loss.** 20-43% of edit_file calls are rejected in several teams' traces: the model
+   closes a string with a backtick and old_string vanishes (root cause: template sorts arguments, 758968).
+   Rejected calls do not count toward the call cap but cost time. Fixing it removed the bad calls but did
+   not raise solves for two teams.
+5. **Whole-file test reruns time out on the scorer** (752017: +5% locally, Notebook Timeout live). Matches
+   our p2p 0.13.
+6. Budget warning ("Finalize your edits") fires when 10 calls remain, i.e. call 18 of 28 (749198).
+7. Scorer pytest timeout is a fixed 300 s, independent of our timeout_seconds (host, 748428).
+8. Speed: 33-35 tokens/s, ~10 s per model call, ~8,100 output tokens per task (750974).
+9. Hidden tasks were filtered so a strong commercial model with a simple config solves them or misses by
+   one assertion (host, 748428). Task mix from 200+ runs: ~67% flip between runs, 23% never solved, 10%
+   always solved; sigma ~2 tasks of 58 (753524).
+10. Leaderboard on 2026-11-10: 0.29 x1, 0.24 x11, 0.22 x74, 0.20 x416, 0.17 x964, median 0.15 of 5,250 teams.
+
+**What others measured (mostly local, single runs)**
+- Thinking on and include_thoughts true are both worth a lot (48 vs 23 and 48 vs 35 of 129). We have both.
+- Thinking budget, top-p, command timeout, more tool calls, sub-agents, skills, LoRA: no gain or worse.
+- Temperature 1.0 was equal or slightly better than 0.2 in three local studies (51 vs 48 of 129; 17 vs 13 of
+  31; 12 vs 11 of 21). Weak. Candidate for a later slot.
+- Early edit: solved runs make their first edit at ~106 s vs ~183 s in failed runs, and tasks edited by call
+  12 solve far more often (31/47 vs 11/33 later). But prompt rules to edit earlier "were mostly ignored",
+  and a LoRA that forced early edits still scored 0.12. "The open problem is a correct edit, not an early one."
+
+**New variant: notes** (submission_public024_notes) = restored base + a MEMORY rule: begin the reasoning of
+every call with 1-2 lines of what is known (target file and lines, edit made, last test result), because
+only reasoning text survives compaction. Targets fact 1. Untested by anyone on the forum.
+
+**Queue (rebuilt 2026-11-13, all with graph tools declared + "never use" line):**
+
+| Order | Bundle | sha256 (12) |
+|---|---|---|
+| 1 | testread | cf16af560e7f |
+| 2 | cap4k (fact 2 supports it) | 993bbd31e536 |
+| 3 | notes | 8a182de8fe1f |
+| 4 | earlyedit | 5ae8efd37db5 |
+| 5 | vis_r2 (fresh draw of the restored base) | 9b36098c6e2a |
+
+The shas in sections 9 and 10 are superseded by this table.
