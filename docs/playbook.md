@@ -199,3 +199,15 @@ of tokens. vLLM speed is fixed by the host (758972). That is why wording never h
 2. Take more draws of the best config. Any byte change gives a fresh draw; the public board keeps the
    max. This raises the public rank only. The private score of each submission is already fixed by its own
    run, so final picks should be the bundles with the best expected level (tail family), not the luckiest.
+
+## 9. Queue from 2026-11-14 (user approved 2026-11-13: testread, then alternate idea / fresh draw)
+
+| Order | Bundle dir | sha256 (12) | What | Route |
+|---|---|---|---|---|
+| 1 | submission_public024_testread | 68e133eb7aef | vis + read existing tests before editing | raise level |
+| 2 | submission_public024_cap4k | 73bb56e7b492 | vis + max_output_tokens 8192 -> 4096 and thinking_budget 4096 -> 2048 (coupled: thinking must fit under the output cap). A runaway turn now costs at most ~110 s instead of ~3.5 min of the 8. | raise level |
+| 3 | submission_public024_vis_r2 | 95615fec09f0 | vis + one trailing newline in the prompt (fresh draw of the best config) | more draws |
+
+Note on cap4k: thinking 2048 alone scored 0.15 vs 0.17 at 7 min (inside noise). The new part is the
+hard output cap. Risk: a large single edit/write_file over 4,096 tokens gets truncated; the harness
+then nudges the model to split the edit.
