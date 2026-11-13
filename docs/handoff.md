@@ -100,6 +100,67 @@ Scorer facts that explain lost tasks:
 - Only the last `submit_patch` counts. Edits to test files, pyproject.toml, setup.cfg, tox.ini are reset.
 - Without a time limit the same model solves 36-50% of public tasks. The model is able; it runs out of time.
 
+## 7b. What other teams report on the forum (about 340 threads read on 2026-11-13)
+
+Thread numbers are Kaggle discussion ids. Most results are local, single runs: treat them as hints.
+
+**Nobody above 0.20 has described their method. No public bundle is verified above 0.20.**
+The public "0.22" and "0.24" notebooks score 0.15-0.17 when other people run them (758969, 757588).
+The #1 team (Yurnero, 0.29, a Kaggle Grandmaster) posted one technical line: "Have you tried measuring how
+much time your model spend on locating vs actually editing?" (751596).
+
+**Problems teams are facing**
+
+| Problem | What they saw | Thread |
+|---|---|---|
+| Score noise | Identical zips: 0.17 then 0.12; 0.22 / 0.17 / 0.15; 0.18 then 0.01; 7 to 13 tasks of 58 | 758969, 750350, 750521, 751596 |
+| Running out of time | A third of runs hit the 8-min cap; 25% hit a 7-min cap; 35% use all 28 calls | 751596, 750974 |
+| 12-hour limit | 8 min / 28 calls sometimes times out the whole run; scored runs took 8.9-11.9 h; an overrun gives no score at all | 752017, 748618, 750350 |
+| Right place, wrong fix | 18 of 41 failures edited within 20 lines of the real fix but got it wrong; 11 found the file and never edited | 751596 |
+| Memory loss | History is compacted at 14,336 tokens; the summary drops tool calls and results, so the agent restarts or repeats its last call | 747186, 754783, 744794 |
+| Context overflow | prompt + output cap over 32,768 tokens is rejected; 44 of 44 overflowed sessions ended with an empty patch, 14 after a good edit | 744692, 745977 |
+| Failed edit calls | 20-43% of edit_file calls rejected (text with a backtick loses an argument); up to 51 failed calls in a row on one task | 747923, 748323, 756051, 758968 |
+| Loops | Same command run 46-69 times despite a "never repeat" rule | 745774 |
+| Local tests mislead | Only 68 of 129 public practice tasks are valid locally; local rank did not predict hidden score ("tied at 28/74 locally, scored 0.17 and 0.10") | 756400, 751973 |
+| Silent scorer failures | A zip that scored 0.17 scored 0.00 the next day with no error | 743683 |
+
+**What teams tried, and the result**
+
+| Tried | Result | Thread |
+|---|---|---|
+| Thinking on / off | on: 48 of 129, off: 23 | 746250, 752671 |
+| Keeping thought summaries (include_thoughts) | on: 48, off: 35 | 746250 |
+| Thinking budget 2048 / 4096 / 6144 | 50 / 48 / 48 (no difference) | 746250, 755066 |
+| Temperature 0, 0.2, 0.4, 1.0 | 47 / 48 / 51 / 51 of 129; 13 vs 17 of 31; tied elsewhere (weak, maybe slightly better at 1.0) | 746250, 747696, 755066 |
+| More tool calls (40, 60, 100) | no gain, more timeouts | 758969, 747696, 748168 |
+| Fewer tool calls (25) | 14 fewer tasks solved | 746250 |
+| Command timeout 100-300 s | no effect | 747857 |
+| Re-running the whole test file | whole submission timed out | 752017 |
+| Forcing earlier edits | rules "mostly ignored"; a tuned adapter that edited early still scored 0.12. Solved runs do edit earlier (106 s vs 183 s) | 752848, 758968, 749198 |
+| Fixing the edit_file argument bug | bad calls gone, solve count unchanged | 758968, 747923 |
+| Replacing edit_file with shell edits | worse (9 vs 12 of 31) | 747696 |
+| Sub-agents, two-stage pipelines | 0.03-0.10; stages share one clock and re-read the history | 754636, 750350 |
+| Skills (custom tool scripts) | 0.00-0.05; work locally, fail on the scorer | 750350, 758547, 758854 |
+| Code-graph tools | 32 vs 34 of 68 (no help); 140 of 142 search calls returned nothing | 756400, 745220 |
+| Fine-tuned (LoRA) adapters | 31-37 vs 38 of 98 prompt-only; 0.06-0.17 on the board; 11-30% slower | 751596, 755677, 749191 |
+| The smaller 12B model | fewer tasks solved, writes 2-3x more tokens, run did not finish | 750974 |
+| Stronger models in the same harness | 58-59 of 124 vs Gemma 54: the limit is the setup and time, not the model | 747168 |
+
+**Facts about the scorer learned from the forum**
+- Speed: 33-35 tokens/s, about 10 s per model call, about 8,100 output tokens per task (750974).
+- A budget warning ("Finalize your edits") is injected when 10 calls remain, i.e. at call 18 of 28 (749198).
+- The scorer's own test run has a fixed 300 s timeout (748428). Patch checking (~2 h) is outside the 12 h.
+- Hidden tasks come from private repos not in the practice set; each was checked to pass with its reference
+  fix; they were chosen so a strong commercial model solves them or misses by one assertion (748428, 747248).
+- Calling a tool not declared in agent.yaml could end the task with an empty patch (745028); keep the three
+  graph tools declared and tell the model not to use them.
+- Packaging traps: a stale second agent.yaml in the zip, directory entries in the zip, or a badly named
+  skill each waste a submission (758969, 752282, 758854).
+
+**What this means.** Every team hits the same wall: 8 minutes of a slow model, a memory that gets wiped,
+and a noisy board. No one has found a large gain. Small real gains come from saving time or keeping
+information (our `tail` fix; the queued cap4k and notes target the overflow and memory-loss rows above).
+
 ## 8. What is queued (one submission per day, starting 2026-11-14)
 
 All are the tail base plus one change:
