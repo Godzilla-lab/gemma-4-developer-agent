@@ -283,3 +283,17 @@ only reasoning text survives compaction. Targets fact 1. Untested by anyone on t
 | 5 | vis_r2 (fresh draw of the restored base) | 9b36098c6e2a |
 
 The shas in sections 9 and 10 are superseded by this table.
+
+## 12. New variants on what works (2026-11-25, user: "ignore what does not work")
+
+Rule kept: only changes that SHOW the agent something it cannot see, at ~0 cost in calls and time.
+All on the vis base (submission_public024_vis_r2), 8 min / 28 calls.
+
+| Order | Bundle | sha256 (12) | Hole it closes |
+|---|---|---|---|
+| 1 | tbshort | d06008663fd6 | tail -n 40 keeps the END of pytest output, but pytest prints the warnings summary there and its default long traceback prints every frame's full source. Checked locally: on a 6-frame failure with warnings, the last 40 lines held the error but not the test line or call chain (28 of 40 lines were warnings). `--tb=short --disable-warnings` fits test line + whole chain + assertion diff in 27 lines. `--disable-warnings` only hides the summary; warning filters (e.g. filterwarnings=error) still apply. |
+| 2 | clock | 7cb0606ac567 | The agent never sees time. It gets a call warning at 10 calls left, but the 8-min cap is what runs out (a third of runs). `get_status` is free in calls and returns time_seconds_remaining; prompt says call it after the first edit and after each test run, wrap up under 120 s. Cost ~10 s per check. |
+| 3 | tbclock | 3091021fe9ef | both, only meaningful if 1 and 2 each hold >= 0.18 |
+| 4-5 | vis-r4, tail-r3 | - | fresh draws if slots remain |
+
+Final picks stay tail + vis unless a new bundle scores >= 0.20 (then it joins the best-mean comparison).
