@@ -165,3 +165,17 @@ Each bundle builds on the one before it (gsample builds on safe, so it keeps the
 - edit1 DROPPED: the edit-failure fallback was already tried twice (row 4: 0.05, row 24: 0.13) and the forum team (756607) also scored lower with their edit fix.
 - safe alone and 9min-on-safe DROPPED as separate slots: vis already contains tail + safe, so testing them apart wastes slots.
 - New order: 1 vis (da7a733e9f0f), 2 vis9 = vis + 9-min cap (see sha in routine), 3 second run of whichever of tail/vis/vis9 is best.
+
+## 2026-11-25 review of all 51 rows (what works, what fails)
+Scores as tasks of 58. Family means: public024 base without tail (public024, cap4k, vis-pin, notes, testread,
+earlyedit) 0.15, 0.15, 0.17, 0.15, 0.13, 0.18 = mean 0.155 (~9 tasks). Tail family (tail, tail-r2, vis, vis-r2)
+0.20, 0.17, 0.20, 0.18 = mean 0.19 (~11 tasks). Difference ~2 tasks over 4 vs 6 runs: the one prompt change
+that clearly lifted the level.
+- Worked: fitting 12 h (6-8 min, 28 calls); coder thinking on (+2-3 tasks, rows 12-16); dropping the analyzer
+  (same score, simpler); the public 0.24 base; keeping test output visible (tail -n 40 / head under the 5k cut).
+- Failed: every added behaviour rule (rows 7, 19-27, 30, 34-36, 41, 45, 47; 0-3 tasks lower, never higher);
+  sampling tweaks (T 0.3, T 1.0, think 2k); more calls or minutes (no gain, 5 runtime losses: rows 8, 22, 28, 40, 46);
+  12B model; dev-set counts as a predictor (row 27 best on dev, worst on Kaggle).
+- Leaderboard: 18 of the top 20 sit at 0.24 = the same public bundle on a lucky draw (it scored 0.15 for us).
+  A lucky public draw does not raise the private score; the final picks should be the bundles with the best
+  mean (tail, vis), whatever the remaining draws show.
