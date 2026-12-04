@@ -71,8 +71,8 @@ Every public score of 0.12-0.15 is one byte-identical bundle (romanrozen / kozyk
 analyzer AgentTool (skip_summarization: true, full issue), T0.2 / top_k 40, thinking off, 8192 out, ~450-word generic
 prompt, NO eval_config (scorer defaults), no skills. Black Cat's ablation shows each of our choices costing points:
 hard 4-5 min caps (0.08), T1.0 (0.06), long rule-heavy prompts (0.05). A byte-identical zip varies +-2 tasks.
-- `submission_top15/`: that bundle rebuilt from the notebook source; compiles with the official compiler.
-- `submission_top15_plus/`: the same plus four one-line fixes backed by our traces and the forum:
+- `bundles/top15/`: that bundle rebuilt from the notebook source; compiles with the official compiler.
+- `bundles/top15_plus/`: the same plus four one-line fixes backed by our traces and the forum:
   heredoc for /tmp/repro.py (write_file rejects /tmp), python str.replace fallback after repeated edit_file
   failures (double-JSON escaping, D744272), no rerunning the same command (our loop traces), analyzer
   search_similar_code with k=3 and no broad class names (context overflow, D744577), and "a repro that does
@@ -83,7 +83,7 @@ hard 4-5 min caps (0.08), T1.0 (0.06), long rule-heavy prompts (0.05). A byte-id
 The romanrozen bundle scores 0.08-0.10 for every team since the Sep 30 update (0.12-0.15 before); our 0.10 is the best
 post-update sample. Likeliest cause: tool results now JSON-encoded once, measured edit_file failures 22% -> 62% (744272).
 No public notebook scores above 0.12; the 0.17/0.24 teams use unpublished methods.
-- `submission_top15_esc/`: clean bundle + ONE sentence in the Fix step telling the model how to read the JSON escapes
+- `bundles/top15_esc/`: clean bundle + ONE sentence in the Fix step telling the model how to read the JSON escapes
   (\" \n \\) and to write real characters in old_string/new_string. Compiles; sha df2f51d368cd.
 - Final ranking uses the other ~50% of hidden tasks (private split, same 12 h run); pick 2 final submissions that
   are robust, not public-LB-lucky, and preferably different from each other.
@@ -124,8 +124,8 @@ the strongest untested paper results; our offline benchmark (research/07) has co
 33% on all 129 dev tasks. Added as a STRUCTURAL change, not a coder rule (rule additions cost points, row 5 vs 6):
 - skill `skills/code-search` (SKILL.md + scripts/code_search.py, no references/ so each call re-sends only ~19 KB),
   attached to the read-only `code_analyzer` only; one line added to prompts/analyzer.md. Coder prompt untouched.
-- `submission_top15_cs/` = top15-esc + this (dist/top15-cs, sha f3c0e07a17ec).
-- `submission_top15_cs_clean/` = clean top15 + this (dist/top15-cs-clean, sha 8244b02593be).
+- `bundles/top15_cs/` = top15-esc + this (dist/top15-cs, sha f3c0e07a17ec).
+- `bundles/top15_cs_clean/` = clean top15 + this (dist/top15-cs-clean, sha 8244b02593be).
 - Both compile with the official compiler. End-to-end through ADK's own skill wrapper (SkillToolset ->
   _SkillScriptCodeExecutor -> python3 /workspace/.adk_exec_*.py, mirroring adk_eval_core AdkSandboxCodeExecutor):
   find/outline/refs/miss all return status success, the temp exec file is removed, nothing is written to the
@@ -135,7 +135,7 @@ the strongest untested paper results; our offline benchmark (research/07) has co
 ## 2026-10-05 runtime wall
 top15-cs-clean exceeded Kaggle's 12 h runtime and got no score. agent_runner keeps the working-tree diff when a task hits
 `max_time_minutes` (TimeoutError -> fallback `git diff` patch), so a per-task cap is safe.
-- `submission_top15_cs_t6/` = top15-cs-clean + `eval_config.yaml` with only `max_time_minutes: 6` (12 h / ~120 tasks).
+- `bundles/top15_cs_t6/` = top15-cs-clean + `eval_config.yaml` with only `max_time_minutes: 6` (12 h / ~120 tasks).
   dist/top15-cs-t6, sha 63271b243e02, compiles with the official compiler.
 - LoRA: adapters load and route but have no effect on v28 vLLM (research/11); training paused.
 - Diagnostic (Kaggle 4xL4, kernel gemma-diag-cs-t6, 3 dev tasks): rich_4077 resolved (37 calls, 93 s), but rich_4070 and
@@ -158,12 +158,12 @@ Each bundle builds on the one before it (gsample builds on safe, so it keeps the
 
 | Order | Bundle dir | sha256 (12) | Change | Targets |
 |---|---|---|---|---|
-| 1 (**0.20**) | submission_public024_tail | 4337e63512c4 | public024 + test output piped through `2>&1 \| tail -n 40` | wrong fix in the right file (test summary cut by the 5k limit) |
-| 2 | submission_public024_safe | 1bcac3691b29 | tail + graph tools removed, warning about files reset before grading, "only the last submit_patch is graded" | wasted calls, lost edits |
-| 3 | submission_public024_9min | 6bb0e3f7fe04 | safe + 9-min cap (risk: 12 h limit) | the 40/61 time-capped tasks |
-| ~~4~~ | submission_public024_gsample | eaa46e986ad8 | safe (8 min) + temperature 1.0, top_k 64 | dropped 2026-11-09: settings tweaks never moved the score |
-| 4 | submission_public024_vis | da7a733e9f0f | safe (8 min) + every command kept under the 5k cut: searches `\| head -n 30`, python -c repro `timeout 20 ... \| tail -n 30`, final check `git diff --stat && git diff \| head -n 150` | same mechanism as tail (0.20), widened |
-| 5 | submission_public024_edit1 | 4831dc5f7889 | vis + heredoc Python replace right after the FIRST failed edit_file (was after two) | edit_file retry loops (forum 756607: ~28% old_string failures) |
+| 1 (**0.20**) | bundles/public024_tail | 4337e63512c4 | public024 + test output piped through `2>&1 \| tail -n 40` | wrong fix in the right file (test summary cut by the 5k limit) |
+| 2 | bundles/public024_safe | 1bcac3691b29 | tail + graph tools removed, warning about files reset before grading, "only the last submit_patch is graded" | wasted calls, lost edits |
+| 3 | bundles/public024_9min | 6bb0e3f7fe04 | safe + 9-min cap (risk: 12 h limit) | the 40/61 time-capped tasks |
+| ~~4~~ | bundles/public024_gsample | eaa46e986ad8 | safe (8 min) + temperature 1.0, top_k 64 | dropped 2026-11-09: settings tweaks never moved the score |
+| 4 | bundles/public024_vis | da7a733e9f0f | safe (8 min) + every command kept under the 5k cut: searches `\| head -n 30`, python -c repro `timeout 20 ... \| tail -n 30`, final check `git diff --stat && git diff \| head -n 150` | same mechanism as tail (0.20), widened |
+| 5 | bundles/public024_edit1 | 4831dc5f7889 | vis + heredoc Python replace right after the FIRST failed edit_file (was after two) | edit_file retry loops (forum 756607: ~28% old_string failures) |
 
 ### Queue revised 2026-11-09 (checked against all 38 past tries)
 - edit1 DROPPED: the edit-failure fallback was already tried twice (row 4: 0.05, row 24: 0.13) and the forum team (756607) also scored lower with their edit fix.

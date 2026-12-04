@@ -183,7 +183,7 @@ Separate location sets beat one merged set because each set gives the model diff
 5. **Regression-test choice.** Before editing, list the existing test file(s) for the module. After editing, run them.
    - Tell the model that a test asserting the *old* behavior the task changes is expected to fail. This is Agentless's LLM removal of "tests that should not be run" (p. 8).
 6. **Search/Replace discipline.** Our `edit_file` already is search/replace, which Agentless validates. Keep edits small and unique; the Agentless ±10-line window suggests reading about 20–40 lines around the target before an edit.
-7. **Staged pipeline through ADK `SequentialAgent`.** `docs/HARNESS_README.md` §2.3 lists `SequentialAgent`, `output_key` and `include_contents: none`, so an Agentless-like two-stage tree is declaratively expressible:
+7. **Staged pipeline through ADK `SequentialAgent`.** the official harness guide §2.3 lists `SequentialAgent`, `output_key` and `include_contents: none`, so an Agentless-like two-stage tree is declaratively expressible:
    - a localizer `LlmAgent` with read-only tools that writes `output_key: locations`;
    - then a fixer whose instruction contains `{locations}`.
 

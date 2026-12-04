@@ -4,7 +4,7 @@ Scope: how to keep a Gemma 4 31B INT4 agent on track inside a **32,768-token** w
 competition's graph/embedding tools well, and which Gemma 4 / ADK details affect our YAML.
 
 Evidence tags:
-- **(source)**: read in code. `google/adk-python` main (v2.9.2, cloned 2026-09-24) or our `docs/HARNESS_README.md`.
+- **(source)**: read in code. `google/adk-python` main (v2.9.2, cloned 2026-09-24) or our the official harness guide.
 - **(docs/README/blog)**: read on the page itself.
 - **(search snippet)**: seen only in a search-engine snippet, so treat numbers as approximate.
 - **(forum)**: Kaggle competition discussion, read via the Kaggle API.
@@ -231,7 +231,7 @@ tokens or less, put long recipes in resources, and make scripts print compact ou
 - Competition pages (data description, evaluation, harness rules), read via the Kaggle API: https://www.kaggle.com/competitions/gemma-4-developer-agent
 - Forum #742911 (empty files, no async, only `calls` edges): https://www.kaggle.com/competitions/gemma-4-developer-agent/discussion/742911
 - Forum #742882 (harness wheelhouse): https://www.kaggle.com/competitions/gemma-4-developer-agent/discussion/742882
-- Local: `docs/HARNESS_README.md`, `docs/harness_notes.md`, `submission/*.yaml`
+- Local: the official harness guide, `docs/harness_notes.md`, `submission/*.yaml`
 - ADK source: https://github.com/google/adk-python (`apps/_configs.py`, `apps/compaction.py`, `apps/llm_event_summarizer.py`, `runners.py`, `flows/llm_flows/base_llm_flow.py`, `flows/llm_flows/context/_contents.py`, `flows/llm_flows/context/_compaction.py`, `events/event.py`, `tools/agent_tool.py`, `models/lite_llm.py`, `agents/llm_agent_config.py`)
 - ADK docs source: https://raw.githubusercontent.com/google/adk-docs/main/docs/context/compaction.md, https://raw.githubusercontent.com/google/adk-docs/main/docs/agents/config.md
 - ADK skills: https://github.com/google/adk-python/issues/4925, https://developers.googleblog.com/developers-guide-to-building-adk-agents-with-skills/ (snippet)

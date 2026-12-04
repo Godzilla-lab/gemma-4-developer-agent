@@ -109,13 +109,13 @@ identical zip is (almost) deterministic (our own resubmits matched 4 of 5 times)
 **The 0.24 bundle** = our flexonafft-022 (8 min, 28 calls, 240 s, thinking 4096) plus exactly
 the rules we tested one by one: test-file list adds pytest.ini/conftest.py, scratch files in /tmp,
 parallel implementations, `git status --short && git diff` with cleanup. Stored as
-`submission_public024/` (sha 205a677fdcbd, byte-identical rebuild of the notebook's zip recipe).
+`bundles/public024/` (sha 205a677fdcbd, byte-identical rebuild of the notebook's zip recipe).
 
 **Risk.** Our one 8-min run (flexonafft-022) errored, probably on the 12 h limit. Eleven other
 teams finished the same 8-min config, so the overrun is not systematic; it is a chance event.
 
 **Plan.**
-1. Submit `submission_public024` unchanged (expected ~0.24 if it finishes). If it scores, it
+1. Submit `bundles/public024` unchanged (expected ~0.24 if it finishes). If it scores, it
    becomes final selection #1, with 0.17 rules as #2.
 2. Only after that, changes big enough to be seen (5+ tasks), on the 0.24 base, never shortening
    the 8-min cap. The 0.29 team shows there is room above 0.24.

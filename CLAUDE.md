@@ -1,6 +1,6 @@
 # Gemma 4 Developer Agent — notes for Claude
 
-Kaggle competition entry. `submission/` is a declarative Google ADK agent (YAML + Markdown only) that the organizers compile and run against hidden Python bug-fix tasks. Read `docs/harness_notes.md` before changing anything in `submission/`; the full spec is `docs/HARNESS_README.md`.
+Kaggle competition entry. `submission/` is a declarative Google ADK agent (YAML + Markdown only) that the organizers compile and run against hidden Python bug-fix tasks. Read `docs/harness_notes.md` before changing anything in `submission/` or `bundles/`.
 
 ## Commands
 ```bash
@@ -19,5 +19,5 @@ python3 scripts/task_stats.py --tasks data/tasks.jsonl
 - Before handing over a zip, compile it with the official compiler: `.harnessenv/bin/python scripts/compile_with_harness.py dist/<zip>`.
 - No `{identifier}` in prompts except `{problem_description}` and `{hints?}`. ADK treats braces as state variables and crashes on missing keys.
 - Only `.yaml .yml .md .txt .py .json .safetensors` inside `submission/`.
-- Never commit `data/` or anything downloaded from the competition except `docs/HARNESS_README.md`. Keep the repo private: the rules ban private code sharing and redistributing the data.
+- Never commit `data/` or anything downloaded from the competition (task data, the official harness guide, the sample submission). The repo is public; the competition data may not be redistributed.
 - The limit is 1 Kaggle submission per day, so validate and package locally first.

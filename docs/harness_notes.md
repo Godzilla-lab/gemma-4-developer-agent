@@ -1,6 +1,6 @@
 # Harness facts that shape our design
 
-Condensed from [HARNESS_README.md](HARNESS_README.md). Section numbers refer to that file.
+Condensed from the official harness guide (competition data, not included here). Section numbers refer to that file.
 
 ## Submission rules (§2)
 - Exactly one root config: `agent.yaml` (or `agent.yml`, `root_agent.yaml`, `root_agent.yml`).

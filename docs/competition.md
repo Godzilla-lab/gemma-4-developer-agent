@@ -7,7 +7,7 @@ Paper track: https://www.kaggle.com/competitions/gemma-4-developer-agent-paper
 Post-train Gemma 4 into an autonomous software-engineering agent that navigates a Python repository offline and drafts a patch for a real bug report or feature request.
 
 ## What you submit
-`submission.zip` with `agent.yaml` at the archive root: a declarative Google ADK agent config (prompts, sub-agents, skills, optional LoRA adapters). No Python entrypoints. Full contract: [HARNESS_README.md](HARNESS_README.md) and [harness_notes.md](harness_notes.md).
+`submission.zip` with `agent.yaml` at the archive root: a declarative Google ADK agent config (prompts, sub-agents, skills, optional LoRA adapters). No Python entrypoints. Full contract: the official harness guide (competition data, not included here) and [harness_notes.md](harness_notes.md).
 
 ## Scoring
 SWE-bench style pass/fail. For each task, the agent's patch is applied to the repo, the task's hidden tests are added, and pytest runs. Score = percentage of tasks whose tests pass.
@@ -33,7 +33,7 @@ SWE-bench style pass/fail. For each task, the agent's patch is applied to the re
 | `wheels/` | 124 offline wheels mounted at `/wheels` |
 | `docker/`, `sandbox/setup.py` | Sandbox image specs and setup script |
 | `sample_submission/` | Baseline ADK submission |
-| `HARNESS_README.md` | Harness guide (copied to this folder) |
+| the official harness guide | Harness guide (part of the competition data; not redistributed here) |
 
 Public tasks come from fastapi/fastapi, Textualize/rich, psf/requests and encode/httpx.
 

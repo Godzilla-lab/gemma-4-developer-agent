@@ -186,4 +186,4 @@ about 3-9% that one reaches 0.29. Most of that comes from taking five more runs,
 6. No GPU or local runs (user decision). Do not share code privately with other teams (Kaggle rule).
 
 Files: `docs/playbook.md` (full record and reasoning), `docs/experiments.md` (every submission),
-`submission_public024_tail/` and `submission_public024_vis/` (the two best bundles).
+`bundles/public024_tail/` and `bundles/public024_vis/` (the two best bundles).

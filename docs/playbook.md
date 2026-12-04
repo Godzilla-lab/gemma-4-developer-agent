@@ -122,8 +122,8 @@ the bundles with the best average, never from a single high draw.
 ### Built 2026-11-11
 | Bundle dir | sha256 (12) | Queue |
 |---|---|---|
-| submission_public024_p2p | 3b731b5e9203 | 1st (2026-11-12) |
-| submission_public024_editcheck | 4b493244a796 | 2nd |
+| bundles/public024_p2p | 3b731b5e9203 | 1st (2026-11-12) |
+| bundles/public024_editcheck | 4b493244a796 | 2nd |
 
 ## 7. Round-2 analysis (2026-11-13, after tail/vis/vis9/p2p/editcheck)
 
@@ -204,9 +204,9 @@ of tokens. vLLM speed is fixed by the host (758972). That is why wording never h
 
 | Order | Bundle dir | sha256 (12) | What | Route |
 |---|---|---|---|---|
-| 1 | submission_public024_testread | 68e133eb7aef | vis + read existing tests before editing | raise level |
-| 2 | submission_public024_cap4k | 73bb56e7b492 | vis + max_output_tokens 8192 -> 4096 and thinking_budget 4096 -> 2048 (coupled: thinking must fit under the output cap). A runaway turn now costs at most ~110 s instead of ~3.5 min of the 8. | raise level |
-| 3 | submission_public024_vis_r2 | 95615fec09f0 | vis + one trailing newline in the prompt (fresh draw of the best config) | more draws |
+| 1 | bundles/public024_testread | 68e133eb7aef | vis + read existing tests before editing | raise level |
+| 2 | bundles/public024_cap4k | 73bb56e7b492 | vis + max_output_tokens 8192 -> 4096 and thinking_budget 4096 -> 2048 (coupled: thinking must fit under the output cap). A runaway turn now costs at most ~110 s instead of ~3.5 min of the 8. | raise level |
+| 3 | bundles/public024_vis_r2 | 95615fec09f0 | vis + one trailing newline in the prompt (fresh draw of the best config) | more draws |
 
 Note on cap4k: thinking 2048 alone scored 0.15 vs 0.17 at 7 min (inside noise). The new part is the
 hard output cap. Risk: a large single edit/write_file over 4,096 tokens gets truncated; the harness
@@ -221,7 +221,7 @@ first edit at call 12-13 (10 of 28 calls spent reading), 11 of 41 failures found
 edited, a third of runs hit the 8-min cap. Same picture as our logs. Inference (not stated by Yurnero):
 their gain came from shortening the reading phase and spending the budget on edit/test rounds.
 
-**earlyedit** (submission_public024_earlyedit, sha 5277204ad373) = vis with the call plan moved:
+**earlyedit** (bundles/public024_earlyedit, sha 5277204ad373) = vis with the call plan moved:
 locate in calls 1-3, first edit by call 6 (was 12), calls 7-20 test/correct, verify up to 3 rounds
 (was "fix once, rerun once"). Not a repeat of rules-edit12 (0.13): that bundle had no call plan and no
 tail, so extra test rounds were blind; here each round shows the real result.
@@ -268,7 +268,7 @@ Nobody above 0.20 describes their approach publicly. No public config is verifie
   12 solve far more often (31/47 vs 11/33 later). But prompt rules to edit earlier "were mostly ignored",
   and a LoRA that forced early edits still scored 0.12. "The open problem is a correct edit, not an early one."
 
-**New variant: notes** (submission_public024_notes) = restored base + a MEMORY rule: begin the reasoning of
+**New variant: notes** (bundles/public024_notes) = restored base + a MEMORY rule: begin the reasoning of
 every call with 1-2 lines of what is known (target file and lines, edit made, last test result), because
 only reasoning text survives compaction. Targets fact 1. Untested by anyone on the forum.
 
@@ -287,7 +287,7 @@ The shas in sections 9 and 10 are superseded by this table.
 ## 12. New variants on what works (2026-11-25, user: "ignore what does not work")
 
 Rule kept: only changes that SHOW the agent something it cannot see, at ~0 cost in calls and time.
-All on the vis base (submission_public024_vis_r2), 8 min / 28 calls.
+All on the vis base (bundles/public024_vis_r2), 8 min / 28 calls.
 
 | Order | Bundle | sha256 (12) | Hole it closes |
 |---|---|---|---|

@@ -81,7 +81,7 @@ verification) is byte-identical v25 vs v28. The promised "unfinished tasks score
   fallback was written for double escaping (the model now copies single-level escapes into the script too), and
   "make the change anyway even if the repro passes" invites wrong edits. Black Cat already saw rule additions cost
   points (0.05-0.06 vs 0.12).
-- **Recommendation (one change): resubmit the byte-identical public bundle (`submission_top15/`, sha f3534769cd8c…)
+- **Recommendation (one change): resubmit the byte-identical public bundle (`bundles/top15/`, sha f3534769cd8c…)
   with none of our edits.** Evidence: it is the only configuration with repeated 0.12-0.15 results, single-sub teams
   hit 0.15 post-update, and it isolates whether our deltas or the scorer caused 0.05. Optionally add
   `eval_config.yaml` with only `max_time_minutes: 5.5` as a 12 h safety net only if the re-baseline run again takes >10 h.

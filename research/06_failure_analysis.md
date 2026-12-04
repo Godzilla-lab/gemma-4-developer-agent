@@ -8,7 +8,7 @@ v3.1 anchor on 7 tasks (2026-09-29 15:44), v4 anchor T0.2 on 9 tasks (16:24), an
 agent on 2 tasks (09-25). Scripts used: `scripts/task_stats.py` (existing) plus ad-hoc parsing; numbers
 below are reproducible from the files named.
 
-Exit-code legend used throughout (from `docs/HARNESS_README.md` and the RESULT lines): `0` resolved;
+Exit-code legend used throughout (from the official harness guide and the RESULT lines): `0` resolved;
 `1` pytest ran and failed; `2` pytest could not collect (import error: required symbol/module missing or
 patch broke an import); `-1` no verification (no patch, agent crashed/timed out/nudged out); `124`
 verification hung (agent patch caused an infinite loop in the tests).

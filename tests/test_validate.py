@@ -67,13 +67,6 @@ def test_include_escaping_root_rejected(sub):
     assert any("escapes submission root" in e for e in errors(sub))
 
 
-def test_official_sample_validates():
-    # docs/official_sample lacks the .safetensors weights (not downloaded), so
-    # only the adapter-weight errors are expected.
-    errs = errors(REPO / "docs" / "official_sample")
-    assert errs and all("adapter_model.safetensors" in e for e in errs)
-
-
 def test_eval_config_schema(sub):
     write(sub, "eval_config.yaml", "evaluation:\n  max_time_minutes: 5\n  max_tool_calls: 30\n")
     assert errors(sub) == []
